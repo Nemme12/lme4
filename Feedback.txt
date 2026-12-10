@@ -1,0 +1,136 @@
+Mein Urteil: Die Grundidee ist tragfähig. Der Steckbrief trennt zentrale Plattformleistung und Beiträge der Workload-Teams bereits gut. Für dein Ziel ist er aber noch zu ausführlich, enthält einige widersprüchliche Zuständigkeiten und mehrere technisch zu pauschale Aussagen. Als Grundlage für automatisch abgeleitete Cloud Controls braucht er außerdem eindeutigere, einzeln prüfbare Anforderungen.
+
+Geprüft habe ich den Kopf und die Abschnitte 1 bis 4 anhand deiner mitgegebenen Vorgaben. Abschnitt 5 und alles danach bleiben außerhalb dieser Bewertung. Die anderen Servicebriefe und internen Richtlinien lagen nicht vor. Deren Inhalte und die tatsächliche Umsetzung konnte ich deshalb nicht gegenprüfen.
+
+Die vorhandene Gliederung würde ich beibehalten. Die wesentlichen Änderungen liegen innerhalb der Abschnitte.
+
+1. Die Abgrenzung zwischen Querschnitt und Servicefamilie konsequenter durchhalten
+
+Dein gewünschtes Modell ist im Dokument richtig beschrieben: Monitoring definiert die gemeinsamen Regeln. Der jeweilige Servicebrief konkretisiert Protokollquellen, Kategorien und Alarmsignale.
+
+Abschnitt 1.9 durchbricht diese Trennung allerdings. Er legt unter anderem Kubernetes-Auditkategorien, Containerfilter und Betriebssystemprotokolle der Knoten fest. Das sind teilweise genau die dienstspezifischen Ausprägungen, die nach deinen Vorgaben in Familie 07 gehören. 
+
+Ich würde folgendermaßen zuordnen:
+
+| Inhalt | Führender Ort |
+| --- | --- |
+| Zentrale Aufnahme über Azure Monitor Agent, Data Collection Rules und Log Analytics | Monitoring & Observability |
+| Allgemeine Protokollklassen, Aufbewahrung und Alarmierungsmechanik | Monitoring & Observability |
+| Welche Kubernetes-Auditkategorien verpflichtend sind | Kubernetes Services |
+| Welche Containerprotokolle und Namespaces aufgenommen oder ausgeschlossen werden | Kubernetes Services |
+| Welche zusätzlichen Betriebssystemereignisse von Kubernetes-Knoten benötigt werden | Kubernetes Services |
+| Allgemeine Pflicht zur Datenminimierung | Monitoring & Observability |
+| Konkrete Umsetzung der Datenminimierung bei Containerausgaben | Kubernetes Services |
+
+Die Trennlinie „dort, wo eine Azure-Ressource entsteht“ überzeugt mich deshalb nicht. Entscheidend sollte sein, ob eine Vorgabe allgemein für die Protokollierung gilt oder die Besonderheiten eines Dienstes beschreibt.
+
+Ähnlich bei MON-37: Dort verantwortet SO-SEC die Auswahl sämtlicher Quellen außerhalb von Azure. Das ist zu weit gefasst. Die Aussage sollte auf Quellen für Sicherheitsüberwachung und Detektion begrenzt werden. Betriebsprotokolle einer On-Premises-Anwendung sind nicht allein wegen ihres Herkunftsorts ein Security-Thema.
+
+2. Die Zuständigkeiten müssen überall dieselbe Aussage treffen
+
+Hier sehe ich einen konkreten Widerspruch: MON-56 und Abschnitt 3.2 beschreiben technische Standardalarme als zentrale Bereitstellung. In der Aufgabenmatrix steht beim Workload-Team für „Technische Standardalarme“ dagegen „setzt um“. Auch „Bearbeitung der zugeordneten Alarme“ verbindet „IT-CT führt“ mit „Workload-Team setzt um“, ohne die jeweiligen Alarme zu unterscheiden. 
+
+Für den Leser bleibt dadurch offen, welche Arbeit tatsächlich bei ihm liegt. Ich würde die Aufgaben so eindeutig aufteilen:
+
+| Aufgabe | IT-CT | Workload-Team |
+| --- | --- | --- |
+| Technische Standardalarme bereitstellen | Verantwortet und setzt um | Liefert erforderliche Angaben |
+| Anwendungsspezifische Alarme definieren | Unterstützt | Legt Signale, Schwellenwerte und Empfänger fest |
+| Alarmregeln technisch bereitstellen | Setzt über den zentralen Bereitstellungsweg um | Liefert die Definition |
+| Plattformalarme bearbeiten | Bearbeitet | Wird bei Betroffenheit eingebunden |
+| Zugeordnete Anwendungsalarme bearbeiten | Unterstützt bei Plattformursachen | Bearbeitet |
+
+Abschnitt 3.3 ist grundsätzlich der richtige Einstieg für Workload-Teams. Er ist aber noch keine vollständige Übersicht ihrer Pflichten. Beispielsweise erscheinen die Aktivierung einer vorhandenen Anwendungsauditfunktion aus MON-29 und die Zeitquelle aus MON-31 dort nicht ausdrücklich.
+
+Mein Vorschlag: Abschnitt 3.3 führt alle Beiträge des Workload-Teams mit Verweis auf die jeweilige Vorgabe und dem erwarteten Nachweis auf. Der vollständige Anforderungstext bleibt jeweils an einer Stelle.
+
+3. Einige technische Aussagen müssen korrigiert oder eingegrenzt werden
+
+Diese Punkte würde ich vor einer fachlichen Freigabe bearbeiten:
+
+| Stelle | Befund und erforderliche Änderung | Beleg |
+| --- | --- | --- |
+| Abschnitt 1.1 und 2.1: Datenverlust bei Aufnahmestörungen | „Was während einer Aufnahmestörung entsteht, fehlt dauerhaft“ ist zu pauschal. Microsoft beschreibt Pufferung und Wiederholungsversuche sowohl für Azure Monitor Agent als auch für Diagnostic Settings. Fehlende Protokollierung, vorübergehende Übertragungsstörung und überschrittene Puffergrenzen müssen unterschieden werden. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/reliability/reliability-monitor-logs?utm_source=chatgpt.com) |
+| MON-40 und MON-42: 90 Tage unmittelbar abfragbar und Basic-Plan | Die pauschale Zusage für alle Daten passt nicht zur zugelassenen Basic-Ausnahme. Für Basic gilt ein anderes Abfragefenster, insbesondere 30 Tage für die reguläre optimierte Abfrage. Die 90-Tage-Vorgabe sollte ausdrücklich für Analytics-Tabellen gelten. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-table-overview?utm_source=chatgpt.com) |
+| Abschnitt 1.3 und 1.10: Workspace ohne AMPLS-Zuordnung | „Ohne Zuordnung bleibt öffentlich erreichbar“ ist falsch verallgemeinert. Die öffentliche Erreichbarkeit wird zusätzlich über Public Network Access gesteuert. Eine fehlende Zuordnung kann bei gesperrtem öffentlichen Zugriff auch Nichterreichbarkeit verursachen. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/private-link-design?utm_source=chatgpt.com) |
+| MON-52: Zugriff über Grafana | Ordner- und Dashboardrechte sowie eine begrenzte Datenquellenidentität reichen als Beschreibung der Zugriffstrennung nicht aus. Auch die Berechtigung der Benutzer auf die jeweilige Datenquelle muss geregelt sein. Höhere geerbte Grafana-Rechte sind zu berücksichtigen. | [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/managed-grafana/how-to-manage-access-permissions-users-identities?tabs=azure-portal\&utm_source=chatgpt.com) |
+| MON-38 und MON-66: Reduktion kritischer Felder | Eine Transformation über Data Collection Rules ist nicht für jede Tabelle und jeden Aufnahmeweg gleichermaßen verfügbar. Ergänzen: soweit technisch unterstützt. Für andere Quellen muss die Vermeidung oder Reduktion vor der Übertragung geregelt werden. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations?utm_source=chatgpt.com) |
+| Abschnitt 2.1: Zonenredundanz | Zonenredundante Datenhaltung und Fortbetrieb bei Zonenausfall hängen von Region und Clusterart ab. Die Aussage sollte auf die konkret angebotenen Konfigurationen in Germany West Central und Sweden Central bezogen werden. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/reliability/reliability-monitor-logs?utm_source=chatgpt.com) |
+
+Bei der privaten Anbindung ist mir eine Unterscheidung wichtig: „Query Access Mode Private Only“ und gleichzeitig erlaubte öffentliche Abfragen am Workspace sind nicht automatisch widersprüchlich. Die Einstellungen wirken an unterschiedlichen Stellen. Diese Unterscheidung sollte bleiben, aber deutlich kürzer beschrieben werden.
+
+Dagegen ist die Formulierung, die Zugriffsgrenze werde durch „Rollen und Abfrage-Audit“ gezogen, fachlich unsauber. Berechtigungen begrenzen den Zugriff. Das Audit macht Zugriffe nachträglich nachvollziehbar.
+
+Auch die Zeitrechnung in Abschnitt 2.3 stimmt nicht für alle dargestellten Fälle:
+
+- Aufnahmekonfiguration: Bei vier Stunden Erkennung, einer Stunde Einordnung und einer Stunde Wiederherstellung ergeben sich sechs Stunden.
+- Gelöschter Workspace: Mit vier Stunden Erkennung, einer Stunde Einordnung und vier Stunden Wiederherstellung ergeben sich neun Stunden.
+
+Die genannten vier beziehungsweise sieben Stunden gelten nur bei der kürzeren Erkennung von zwei Stunden. Außerdem ist ein zweistündiges Zeitfenster ohne Daten noch keine garantierte Erkennung innerhalb von zwei Stunden. Auswertung und Benachrichtigung kommen hinzu. 
+
+4. Die Alarmierung ist ausführlich beschrieben, aber noch nicht durchgängig prüfbar
+
+Die Trennung zwischen allgemeinen Alarmierungsregeln und dienstspezifischen Signalen ist sinnvoll. Drei Punkte würde ich schärfen:
+
+- Der Alarm „Aufnahmeausfall einer Quelle“ prüft laut Tabelle, ob eine ganze Tabelle keine Daten mehr erhält. Enthält sie mehrere Quellen, kann eine ausgefallene Quelle durch die übrigen verdeckt werden. Das Prüfobjekt muss deshalb ausdrücklich die erwartete Quelle sein.
+- Bei Quellen, die nur bei Ereignissen schreiben, bedeutet ausbleibende Protokollierung nicht automatisch einen Ausfall. Die erwartete Aktivität oder ein separates Lebenszeichen muss berücksichtigt werden.
+- „Plattformquerschnitt“ kündigt Alarme auf Dienstzustand und Ressourcenzustand an. In der folgenden Alarmtabelle sind diese nicht konkret ausgeführt. Hier fehlt innerhalb der Abschnitte 1 bis 4 die Verbindung zwischen angekündigter Leistung und prüfbarer Vorgabe. 13 Monitoring & Observability –…
+
+Für jede Alarmdefinition reichen wenige eindeutige Angaben: Signal, überwachte Quelle, Bedingung beziehungsweise Zeitfenster, Empfänger und Reaktionsweg.
+
+5. Für die spätere KI-Auswertung müssen Anforderungen eindeutiger verankert werden
+
+Die stabilen MON-Kennungen sind eine gute Grundlage. Noch problematisch sind Anforderungen, die außerhalb dieses Nummernraums stehen. Dazu gehören die konkreten Alarmschwellen und die verbindliche Vorgabe an andere Steckbriefe, ihre Alarme mit Signal, Empfängerklasse und Reaktionsweg zu beschreiben.
+
+Umgekehrt tragen ähnliche Pflichten mehrere Kennungen. Beispielsweise verteilen sich Empfängerbenennung, Erreichbarkeit und Handlungsanweisungen auf MON-54, MON-61, MON-79 und MON-80. Ohne ausdrückliche Zuordnung könnte eine automatische Auswertung daraus mehrere unabhängige Controls erzeugen.
+
+Ich würde folgende Regeln anwenden:
+
+- Eine Kennung beschreibt einen unabhängig prüfbaren Sachverhalt.
+- Jede verbindliche Anforderung hat eine Kennung oder ist eindeutig einer zugeordnet.
+- Wiederholungen in der Workload-Übersicht verweisen auf die führende Anforderung.
+- Bedingungen stehen ausdrücklich im Satz, beispielsweise „Bei Nutzung von Application Insights …“.
+- Allgemeine Vorgaben und dienstspezifische Konkretisierungen werden miteinander verknüpft.
+
+Auch „Trägt: T2 · A2“ ist noch kein Control-Mapping. Es beschreibt einen Beitrag zu Schutzzielen. Daraus lässt sich weder vollständige Kontrollabdeckung noch Wirksamkeit ableiten.
+
+Für die spätere Ableitung wäre beispielsweise diese Form gut geeignet:
+
+> Bei Nutzung von Application Insights stellt das Workload-Team sicher, dass die Anwendungstelemetrie keine Zugangsdaten, Token oder Geheimnisse enthält.
+
+Der Nachweis kann in Abschnitt 3.3 stehen. So bleiben Anforderung und Nachweis verbunden, ohne denselben Text mehrfach auszuschreiben.
+
+6. Die Sprachregel ist sinnvoll, die Umsetzung aber uneinheitlich
+
+Offizielle Namen wie Log Analytics Workspace, Diagnostic Settings und Application Insights würde ich beibehalten. Sie helfen, die Vorgaben in Azure wiederzufinden.
+
+Schwerer verständlich sind einige selbst gebildete deutsche Ausdrücke oder unbestimmte Umschreibungen:
+
+| Derzeitige Formulierung | Verständlicher beziehungsweise präziser |
+| --- | --- |
+| „tragende Protokollkategorien“ | „verpflichtend zu erfassende Protokollkategorien“ |
+| „Rückfall eines Härtungssollwerts“ | „Abweichung von einer vorgeschriebenen Sicherheitseinstellung“ |
+| „Aufnahmepfad“ | Beim ersten Auftreten: „Übertragungsweg der Protokolldaten“ |
+| „Empfängerklasse“ | Die Tabelle vermischt Empfänger und Reaktionsdringlichkeit. Beides getrennt benennen |
+| „herstellerunabhängiger Standard“ | Den tatsächlichen Standard nennen, beispielsweise OpenTelemetry, sofern dies eure Festlegung ist |
+| „Ablauf- und Korrelationskennungen“ | Den verwendeten Fachbegriff nennen und kurz erklären |
+| „Der Dienst speichert diese Werte im Klartext“ | „Die Inhalte werden nicht automatisch anonymisiert und sind für berechtigte Leser einsehbar.“ Das vermeidet einen scheinbaren Widerspruch zur Verschlüsselung |
+
+MON-49 zeigt das Problem besonders gut: Der Satz beschreibt ausführlich, was der Instrumentierungsstandard können soll, nennt aber den Standard selbst nicht. Das erschwert sowohl die Umsetzung als auch eine automatisierte Prüfung.
+
+7. Es gibt erhebliches Kürzungspotenzial innerhalb der bestehenden Struktur
+
+Am meisten würde ich an diesen Stellen kürzen:
+
+| Bereich | Konkrete Kürzung |
+| --- | --- |
+| Öffentliche und private Zugriffe | In Abschnitt 1.3 erklären und in MON-09 bis MON-14 eindeutig festlegen. Wiederholte Begründungen in Anwendungsfällen und Leistungsgrenzen zusammenziehen |
+| Backup und Wiederherstellung | In der Abgrenzungstabelle nur Zuständigkeit und Leistungsumfang nennen. Die technische Erklärung einmal in Abschnitt 2 führen |
+| Empfänger und Erreichbarkeit | Die Pflichten aus MON-54, MON-61, MON-79 und MON-80 eindeutig aufeinander beziehen |
+| Kubernetes | Dienstspezifische Vorgaben in Familie 07 führen. Allgemeine Regeln wie Datenminimierung und Visualisierung per Verweis nutzen |
+| Leistungsgrenzen | Browserfreigaben, einzelne Portalansichten und technische Sonderfälle auf ihre Bedeutung für die Nutzung prüfen. Reine Betriebshinweise aus dem Lesefluss nehmen |
+| Ausschlüsse | Geltungsbereich und „Nicht im Service enthalten“ aufeinander abstimmen, sodass dieselben Ausschlüsse nicht mehrfach erläutert werden |
+
+Eine Formulierung in deinen Erstellungsvorgaben würde ich ebenfalls ändern: Die Angabe von 70 bis 115 Kennungen und 90 bis 125 Kilobyte sollte ausdrücklich keine Zielgröße sein. Sie kann ein technischer Hinweis für die Erstellung sein, begünstigt aber als Umfangsvorgabe unnötig lange Steckbriefe. SKILL
+
+Ich würde zuerst die technischen Aussagen und Zuständigkeiten korrigieren, anschließend die Kubernetes-Abgrenzung bereinigen und danach Wiederholungen kürzen. Die Kennungen und die Nachweisspalte sollten dabei erhalten bleiben. Sie sind die wertvollste Grundlage für dein späteres Cloud-Control-System.
