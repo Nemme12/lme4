@@ -1,0 +1,180 @@
+Die Aufgabenverteilung zwischen SO-SEC und IT-CT bleibt ausdrücklich offen und ist kein Kritikpunkt dieser Prüfung.
+
+Beim Steckbrief „16 Security Services“ sehe ich vor allem drei Probleme: Die technischen Produkte werden zu ungenau benannt, mehrere Aussagen sind zu absolut und einige Anforderungen lassen sich noch nicht eindeutig prüfen. Die bestehende Gliederung kann bleiben. Geprüft sind ausschließlich Dokumentkopf und Abschnitte 1–4.
+
+1. Produkte und Einstellungen müssen unmittelbar erkennbar sein
+
+Der Brief umschreibt zentrale Funktionen über viele Seiten, bevor in Abschnitt 4 die Produktnamen erscheinen. Das erschwert sowohl die Umsetzung als auch die spätere Ableitung von Cloud Controls.
+
+| Bisherige Formulierung | Präzisere Bezeichnung |
+|---|---|
+| Haltungsbewertung | Bewertung der Sicherheitskonfiguration durch Microsoft Defender for Cloud |
+| Haltungswert | Secure Score |
+| Schutzplan auf der höheren Stufe | Konkreter Defender-Plan einschließlich Tarif und Zusatzfunktionen |
+| Detektionsumgebung | Microsoft Sentinel auf einem Log Analytics Workspace |
+| Erkennungsregel | Sentinel Analytics Rule, soweit diese gemeint ist |
+| Schließende Regel | Sentinel Automation Rule mit automatischem Incident-Abschluss |
+| Beobachtungsliste | Sentinel Watchlist |
+| Leitplanke | Azure Policy, soweit technisch gemeint |
+
+Gerade SEC-22 bis SEC-34 brauchen konkrete Produktbezeichnungen. „Höhere Stufe“ bedeutet nicht überall dasselbe. Microsoft unterscheidet beispielsweise Foundational CSPM und Defender CSPM sowie Defender for Servers Plan 1 und Plan 2. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management?WT.mc_id=AZ-MVP-5004796\&utm_source=chatgpt.com)
+
+Ein brauchbarer Sollwert wäre beispielsweise:
+
+> Microsoft Defender for Servers Plan 2 ist aktiviert. Die vorgesehenen Funktionen für Defender for Endpoint und Agentless Scanning sind aktiviert und ihre Ressourcenabdeckung wird überwacht.
+
+Die Schutzpläne sollten außerdem nicht nur als eingeschaltet gelten. Agent, Sensor, Berechtigungen und tatsächliche Unterstützung der jeweiligen Ressource müssen ebenfalls berücksichtigt werden.
+
+Bei P1 und P2 fehlt eine ebenso klare Leistungsabgrenzung: Welche Quellen und Erkennungen bekommt jeder Workload automatisch, und was wird für eine einzelne Anwendung zusätzlich eingerichtet? Eine kurze Tabelle dazu wäre hilfreicher als mehrere allgemeine Erläuterungen zur Detektion.
+
+2. Die Aussagen zur privaten Anbindung müssen korrigiert werden
+
+SEC-91 bis SEC-93 beschreiben eine vollständig private Detektionsumgebung einschließlich eigener privater Anbindung der Microsoft-Erkennungsfunktionen. Das lässt sich nicht pauschal auf die gesamte Produktlandschaft übertragen.
+
+Für Sentinel im Defender-Portal dokumentiert Microsoft eine wesentliche Einschränkung: AMPLS unterstützt die private Datenaufnahme. Abfragen auf Sentinel-Workspace-Daten über das Defender-Portal, beispielsweise Advanced Hunting, werden bei ausschließlich privatem Log-Analytics-Abfragezugang dagegen nicht unterstützt. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/sentinel/move-to-defender?utm_source=chatgpt.com)
+
+Die Vorgabe „öffentliche Abfrage abgeschaltet“ braucht deshalb eine konkrete Architekturentscheidung. Sie ist keine allgemein problemlos umsetzbare Härtungseinstellung.
+
+Außerdem unterstützt Microsoft Security Private Link derzeit ausschließlich Defender-for-Containers-Szenarien. Es ist kein allgemeiner privater Zugang für sämtliche Defender-Funktionen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-private-links?utm_source=chatgpt.com)
+
+Im Steckbrief sollten diese Pfade getrennt werden:
+
+- Aufnahme von Protokollen in den Log Analytics Workspace.
+- Abfragen und Bearbeitung im verwendeten Portal.
+- Kommunikation von Defender-Agenten und Sensoren.
+- Dienstseitiger Export von Befunden und Alarmen.
+
+Zum Monitoring-Steckbrief besteht zudem ein konkreter Unterschied: Dort erlaubt MON-14 öffentliche Abfragen mit Zugriffsschutz. Hier werden sie ausgeschlossen. Eine bewusst strengere Vorgabe für Sicherheitsdaten ist möglich, muss aber ausdrücklich als solche beschrieben und technisch unterstützt sein.
+
+3. Erkennungsinhalte lassen sich sehr wohl automatisiert bereitstellen
+
+Abschnitt 3.2 verbindet zwei unterschiedliche Aussagen:
+
+- Inhalte der Erkennung sind nicht generell über Azure Policy durchsetzbar.
+- Deshalb entstehen sie nicht über den zentralen Bereitstellungsweg.
+
+Die zweite Aussage folgt nicht aus der ersten.
+
+Microsoft unterstützt die Bereitstellung von Analytics Rules, Automation Rules und weiteren Sentinel-Inhalten über Repositories, APIs und Terraform. Auch Watchlists können über APIs oder Terraform verwaltet werden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/sentinel/detection-lifecycle-management-recommendations?utm_source=chatgpt.com)
+
+Das ist für eure vorhandene GitHub-/Terraform-Landschaft besonders relevant. Ohne eine organisatorische Zuständigkeit festzulegen, lässt sich bereits technisch verlangen:
+
+> Erkennungsregeln, Automatisierungsregeln und zugehörige Konfigurationen werden versioniert, vor Veröffentlichung geprüft und reproduzierbar bereitgestellt. Der produktive Stand ist außerhalb der Sentinel-Umgebung verfügbar.
+
+Damit werden SEC-63 sowie die Wiederherstellung in Abschnitt 2 wesentlich konkreter.
+
+SEC-18 und SEC-115 sind dagegen zu absolut: Eine Portaländerung ist technisch durchaus eine Behebung. Sie kann jedoch eine nicht dauerhaft abgesicherte Abweichung vom verwalteten Sollzustand erzeugen. Außerdem werden Anwendungscode, Pakete und fachliche Berechtigungen nicht zwangsläufig über dieselbe Infrastruktur-Pipeline korrigiert.
+
+Besser:
+
+> Behebungen erfolgen über den für die betroffene Komponente vorgesehenen Änderungsweg. Dringliche Direktänderungen werden dokumentiert und anschließend in den verwalteten Sollzustand übernommen.
+
+4. Der Abdeckungsnachweis darf sich nicht auf belegte Tabellen beschränken
+
+SEC-44 und SEC-59 enthalten einen guten Gedanken: Ein eingerichteter Connector oder eine aktive Regel allein beweist keine funktionierende Erkennung.
+
+Die vorgeschlagene Gegenprobe über „belegte Tabellen“ reicht aber ebenfalls nicht.
+
+Beispiel: Wenn 99 Server in dieselbe Tabelle schreiben und ein Server ausfällt, bleibt die Tabelle weiterhin belegt. Der fehlende Server wird dadurch nicht erkannt.
+
+Für einen belastbaren Nachweis braucht es mindestens:
+
+| Prüfaspekt | Erforderliche Aussage |
+|---|---|
+| Erwartete Quellen | Welche Ressourcen und Quellsysteme müssen liefern? |
+| Tatsächlicher Zufluss | Welche dieser Quellen haben zuletzt geliefert? |
+| Aktualität | Wie alt dürfen ihre letzten Ereignisse sein? |
+| Datenqualität | Sind die für die Erkennung erforderlichen Felder vorhanden? |
+| Regelabhängigkeit | Welche Regeln benötigen diese Quellen? |
+
+Auch SEC-41 sollte zwischen Defender-Alarmen und den zugrunde liegenden Endpunktereignissen unterscheiden. Die Integration von Incidents und Alerts aktiviert nicht automatisch die vollständige Sammlung von Prozess-, Datei- und Netzwerkereignissen. Microsoft beschreibt diese als gesonderte Auswahl für Advanced-Hunting-Ereignisse. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/sentinel/connect-microsoft-365-defender?tabs=MDE\&utm_source=chatgpt.com)
+
+Für SEC-65, SEC-97 und SEC-103 fehlen außerdem naheliegende technische Konkretisierungen:
+
+- `SentinelHealth` für unterstützte Funktions- und Ausführungsprüfungen.
+- `SentinelAudit` für Änderungen an unterstützten Sentinel-Ressourcen.
+- Query Auditing beziehungsweise `LAQueryLogs` für Workspace-Abfragen.
+
+Diese Funktionen müssen eingerichtet werden. Sie entstehen nicht allein dadurch, dass Sentinel verwendet wird. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/sentinel/enable-monitoring?utm_source=chatgpt.com)
+
+SEC-105 „Keine Vorfälle erzeugen ein Signal“ kann eine ergänzende Auffälligkeitsprüfung sein. Als Funktionsnachweis ist das ungeeignet. Dafür sind technische Zustandsprüfungen und kontrollierte Testereignisse aussagekräftiger.
+
+5. Mehrere technische Grenzen sind falsch oder zu pauschal
+
+| Stelle | Problem | Korrektur |
+|---|---|---|
+| §1.4 und §1.13 | „Ein Schutzplan erkennt und verhindert nicht“ | Schutzwirkung hängt vom Plan und den aktivierten Funktionen ab |
+| §1.13 | Eine neue Regel erkenne grundsätzlich keine früheren Angriffe | Historische Ereignisse können innerhalb des Abfragezeitraums ausgewertet werden |
+| §2.2 | Daten eines Zuflussausfalls seien grundsätzlich dauerhaft verloren | Verlust hängt von Quelle, Pufferung und Nachlieferung ab |
+| SEC-98 und §2.2/2.3 | Workspace-Verlust bedeute unmittelbar endgültigen Datenverlust | Soft Delete und endgültige Löschung unterscheiden |
+| §2.1 | Zuflussverzögerung plus Laufintervall sei die kürzeste Erkennungszeit | Relevant sind tatsächliche Zuflussverzögerung, Wartezeit bis zur Ausführung und Verarbeitung |
+
+Zu den ersten vier Punkten:
+
+Defender for Servers enthält über die Defender-for-Endpoint-Integration auch Malware-Schutz. Defender for Storage kann bei entsprechender Konfiguration erkannte schädliche Blobs automatisch per Soft Delete entfernen. Die pauschale Beschränkung auf reine Erkennung ist deshalb falsch. [Microsoft Learn](https://learn.microsoft.com/azure/defender-for-cloud/faq-defender-for-servers?utm_source=chatgpt.com)
+
+Scheduled Analytics Rules arbeiten mit einem konfigurierten Rückblickzeitraum. Microsoft bietet zusätzlich Möglichkeiten zum erneuten Ausführen bestimmter früherer Regelläufe. Eine automatische vollständige Nachanalyse entsteht dadurch allerdings nicht. [Microsoft Learn](https://learn.microsoft.com/azure/sentinel/detect-threats-custom?utm_source=chatgpt.com)
+
+Der Azure Monitor Agent kann Daten bei Verbindungsunterbrechungen lokal puffern und später übertragen. Erst überschrittene Puffergrenzen oder andere quellspezifische Einschränkungen führen zum Verlust. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/agent-settings?utm_source=chatgpt.com)
+
+Ein regulär gelöschter Log Analytics Workspace ist einschließlich aufbewahrter Daten innerhalb von 14 Tagen wiederherstellbar. Verbundene Lösungen und andere Komponenten können anschließend eine erneute Einrichtung benötigen. Endgültige Löschung ist davon zu unterscheiden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/delete-workspace?utm_source=chatgpt.com)
+
+Die Wiederherstellungstabelle sollte diese Fälle abbilden. Die bisherige Aussage „Nachweisführung nicht erreichbar“ ist als allgemeine technische Feststellung zu weitgehend.
+
+6. Regeln und Alarmierung benötigen weniger pauschale Vorgaben
+
+SEC-60 verlangt, dass eine Regel entweder aktiv oder entfernt ist. Damit fehlen sinnvolle Zustände wie Erprobung, vorübergehende Deaktivierung und Fehlerbehebung.
+
+Besser:
+
+> Eine deaktivierte produktive Regel hat einen dokumentierten Grund, eine Befristung und eine beschriebene Auswirkung auf die Erkennungsabdeckung.
+
+SEC-67 beschreibt Watchlists ausschließlich als Ausnahmelisten. Sie können aber auch Referenzinformationen enthalten, etwa besonders kritische Systeme. Die Anforderungen an Ausnahmen sollten nur für Watchlists gelten, die tatsächlich Erkennungen unterdrücken. [Microsoft Learn](https://learn.microsoft.com/en-sg/azure/sentinel/watchlists?utm_source=chatgpt.com)
+
+Bei der Alarmtabelle sehe ich insbesondere diese Schwächen:
+
+- „Höchste Einstufung“ und „hohe Einstufung“ sind nicht eindeutig zugeordnet. Sentinel verwendet unter anderem `High`, `Medium`, `Low` und `Informational`. Eine zusätzliche interne Priorisierung muss davon unterscheidbar sein. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/sentinel/sentinel-analytic-rules-creation?utm_source=chatgpt.com)
+- Jede Regeländerung oder Änderung eines Sicherungsobjekts als Sofortreaktion zu behandeln, erzeugt auch für reguläre Änderungen dringende Alarme.
+- Ein überfälliger Befund wird nicht automatisch weniger dringlich, weil seine Frist bereits verstrichen ist.
+- Eine ausgefallene einzelne Regel kann geschäftskritisch sein. Die Anzahl betroffener Regeln allein begründet keine niedrigere Priorität.
+
+Die Einstufung sollte sich deshalb auf unerwartete Schutzverschlechterung, Kritikalität, Angriffshinweise und den tatsächlichen Verlust von Erkennungsfähigkeit stützen.
+
+Auch Abschnitt 4.2 widerspricht Abschnitt 1.9: Automatisch geschlossene Vorfälle sind nicht grundsätzlich „ohne Erkennungsnutzen“. Eine nachvollziehbare automatische Bewertung kann sinnvoll sein. Problematisch sind zu breite oder unbegründete Unterdrückungen.
+
+7. Aufbewahrung und Berechtigungstrennung brauchen präzisere technische Aussagen
+
+SEC-50 verlangt, Vorfallsdaten grundsätzlich länger aufzubewahren als Rohdaten. Das kann ein gewähltes Modell sein, ist aber keine zwingende technische oder fachliche Regel.
+
+Kritischer ist die Erläuterung zu SEC-52, der Verlust der zugrunde liegenden Ereignisse sei „keine Lücke“. Für spätere Untersuchungen kann genau das eine erhebliche Nachweislücke sein.
+
+Ergänzen würde ich:
+
+> Für bestätigte Sicherheitsvorfälle werden die erforderlichen Belege vor Ablauf ihrer regulären Aufbewahrung gesichert. Prüfumfang, Integrität, Zugriff und Löschzeitpunkt dieser Belege sind festgelegt.
+
+Eine längere Aufbewahrung der gesamten Rohdatentabelle ist nicht die einzige denkbare Lösung.
+
+Die technische Trennung in SEC-81 und SEC-95 ist ebenfalls nicht mit drei Standardrollen automatisch erledigt: Microsoft Sentinel Contributor umfasst auch die Berechtigungen des Responders und Readers. Regeländerung und Incident-Abschluss sind damit innerhalb dieser Rolle kombiniert. Für die gewünschte Trennung braucht es ein entsprechend begrenztes Berechtigungsmodell. Welche Organisationseinheit welche Rolle erhält, bleibt davon unabhängig offen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/sentinel/roles?utm_source=chatgpt.com)
+
+SEC-47 „Kein Abfluss an eine Stelle außerhalb der Bank“ sollte zudem präzisiert werden. Der Brief sieht selbst Microsoft als verarbeitenden Dienstleister vor. Gemeint sein sollte die Beschränkung auf freigegebene Verarbeitungswege und Empfänger.
+
+8. Für Workload-Teams würde ich gezielt ergänzen und den übrigen Text kürzen
+
+Abschnitt 3.3 ist grundsätzlich hilfreich. Folgende Angaben fehlen dort beziehungsweise sind zu unbestimmt:
+
+- Welche anwendungseigenen Sicherheitsereignisse mindestens bereitzustellen sind.
+- Welche Mindestfelder sie benötigen, beispielsweise Zeitstempel, Ereignistyp, betroffene Identität, Ergebnis und betroffene Ressource.
+- Welche Änderungen eine erneute Prüfung der Erkennungsabdeckung auslösen.
+- Wie ein Workload nachweist, dass seine sicherheitsrelevanten Ereignisse tatsächlich auswertbar ankommen.
+
+SEC-125 sollte außerdem nicht suggerieren, dass erwartetes Verhalten automatisch eine Ausnahme begründet. Auch ein regelmäßig ausgeführter Datentransfer kann missbraucht werden. Erwartetes Verhalten ist zunächst Kontext für die Bewertung. Eine Ausnahme braucht einen begrenzten, überprüfbaren Geltungsbereich.
+
+Kürzen würde ich vor allem:
+
+- Die künstliche Unterscheidung zwischen „Erkennungsebene“ und „Detektionsebene“. Das wirkt sprachlich wie dasselbe.
+- Wiederholte Aussagen, dass Erkennung ohne Bearbeitung keine Sicherheit schafft.
+- Erläuterungen über konkrete Bestandsauffälligkeiten, etwa fünf eingetragene Connectoren oder bestimmte Massenabschlüsse. Die daraus abgeleitete Anforderung genügt im Sollkatalog.
+- Die feste Zahl von 48 Abonnements im Geltungsbereich. „Alle bestehenden und künftig eingerichteten Abonnements“ bleibt dauerhaft richtig.
+- Die allgemeine Behauptung, operative Wirksamkeitsprüfung könne nicht durch die gestaltende oder betreibende Stelle erfolgen. Eigene Funktionstests und eine zusätzliche unabhängige Beurteilung haben unterschiedliche Zwecke.
+
+Die sinnvollen Wiederholungen zu Monitoring, IAM und den Servicefamilien würde ich beibehalten. Der Steckbrief sollte dabei jeweils die konkrete Security-Anforderung nennen und nur Ausführungsdetails auslagern.
