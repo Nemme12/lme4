@@ -1,0 +1,17 @@
+Nr	Familie	Rolle	Kennungen	Prüfer	Eingehend
+01	Storage Services	konsumierend	97	grün	9
+02	Database Services	konsumierend	130	grün	8
+03	Integration, Messaging & Eventing	konsumierend	—	fehlt	0
+04	Secrets, Key & Certificate Management	Querschnitt	100	1 gelb	45
+05	Networking & Connectivity	Querschnitt	113	grün	48
+06	Compute Services	konsumierend	137	grün	7
+07	Kubernetes Services	konsumierend	151	grün	24
+08	Artifact & Container Registry	konsumierend	116	grün	5
+09	Application Runtime	konsumierend	—	fehlt	1
+10	Hybrid Server Management	konsumierend	—	fehlt	6
+11	Data & Analytics Services	konsumierend	—	fehlt	6
+12	AI Services	konsumierend	—	fehlt	4
+13	Monitoring & Observability	Querschnitt	80	grün	66
+14	Backup & Recovery Services	Querschnitt	96	grün	37
+15	Identity & Access Services	Querschnitt	92	grün	46
+16	Security Services	Querschnitt	126	grün	29

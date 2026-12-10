@@ -1,0 +1,3 @@
+servicebrief/referenz/gliederung.md	16 KB	Das Muster selbst. Ihre Kapitel 1 bis 7 und 11 decken genau den Teil vor Abschnitt 5 ab, also Seitentitel, Kopf, Lesehilfe im Wortlaut, Abschnitt 1 samt Sollkonfigurationstabelle, Abschnitte 2 bis 4 und die Redaktionsregeln
+servicebrief/SKILL.md	11 KB	Der Rahmen. Wozu das Dokument da ist, die fünf Arbeitsmodi, die Rollen SO-SEC, IT-CT, CP-DIN und Workload-Team, und die Grenzen
+servicebrief/referenz/verweise.md	10 KB	Die Abgrenzungstabelle und die Verweisform. Brief 13 ist Querschnitt und trägt beides, und er ist mit 66 eingehenden Verweisen das am stärksten in Anspruch genommene Dokument
