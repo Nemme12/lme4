@@ -1,0 +1,156 @@
+Ich habe den Steckbrief „15 Identity & Access Services“, Fassung 3.0, bis einschließlich Abschnitt 4 geprüft.
+
+Das Dokument beschreibt bereits ein nachvollziehbares Zielmodell: zentrale Gruppenverwaltung, zeitlich begrenzte privilegierte Zugriffe, getrennte Bereitstellungsidentitäten und passwortlose Authentifizierung. Die größten Schwächen liegen in der technischen Präzision und in Regeln, deren Geltungsbereich zu weit formuliert ist. Gerade daraus könnten später fehlerhafte Cloud Controls entstehen.
+
+Die Gliederung würde ich beibehalten. Wiederholungen, die den Steckbrief eigenständig verständlich machen, sind sinnvoll.
+
+1. Fachrollen, Azure-Rollen und Entra-Rollen deutlicher unterscheiden
+
+Die Begriffe werden am Anfang unterschieden, später aber teilweise vermischt.
+
+Besonders die Vergabeebene „Mandant“ in Abschnitt 1.5 ist missverständlich. Dort werden Azure-Berechtigungen auf der Wurzel der Ressourcenhierarchie beschrieben. Das ist etwas anderes als eine Microsoft-Entra-Verzeichnisrolle.
+
+| Begriff | Bedeutung im Steckbrief |
+| --- | --- |
+| Fachrolle, beispielsweise „Manager“ | Bankinterne Zusammenstellung eines Aufgaben- und Berechtigungsumfangs |
+| Azure-Rolle | Technische Berechtigungen auf Azure-Ressourcen |
+| Microsoft-Entra-Rolle | Berechtigungen zur Verwaltung des Verzeichnisses |
+| Azure-Zuweisungsbereich, beispielsweise Subscription oder Management Group | Ressourcenbereich, auf dem eine Azure-Rolle wirkt |
+
+Diese Unterscheidung ist auch für den Notfallzugang entscheidend: Ein Global Administrator besitzt nicht automatisch Verwaltungsrechte auf Azure-Ressourcen. Dafür existiert ein zusätzlicher Mechanismus zur Rechteerhöhung auf dem Azure Root Scope. Der Steckbrief sollte diesen Zusammenhang knapp nennen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin?utm_source=chatgpt.com)
+
+Die Bezeichnungen „Viewer“, „Manager“ und „Administrator“ können als eure Fachrollen bleiben. Sie sollten ausdrücklich als solche gekennzeichnet sein, damit niemand sie mit gleichnamigen oder ähnlich benannten Microsoft-Rollen gleichsetzt.
+
+2. Die Trennung von Verwaltungs- und Datenzugriff wird zu absolut dargestellt
+
+IAM-24 fordert getrennte Rollen. Die Fachrolle „Manager“ verspricht darüber hinaus Ressourcenverwaltung „ohne Zugriff auf deren Daten“.
+
+Das ist als Ziel nachvollziehbar, aber technisch nicht allein durch getrennte Rollenzuweisungen gewährleistet. Beispielsweise kann eine Verwaltungsrolle bei Storage zum Abruf von Zugriffsschlüsseln berechtigen. Wenn Shared Key zugelassen ist, ermöglicht das Datenzugriff. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/common/authorization-resource-provider?utm_source=chatgpt.com)
+
+IAM-11 adressiert diesen Weg bereits mit dem Abschalten von Schlüsseln. Die Verbindung zwischen beiden Anforderungen sollte ausdrücklich erkennbar sein.
+
+Eine belastbarere Formulierung wäre:
+
+> Die Fachrolle Manager erhält keine unmittelbar zugewiesenen Datenzugriffsrechte. Dienstspezifische Möglichkeiten, über Verwaltungsrechte Datenzugriff zu erlangen, werden durch zusätzliche Vorgaben begrenzt.
+
+Dazu passt eine konkrete Abstimmung mit dem Monitoring-Steckbrief: MON-20 beschreibt ausdrücklich eine Verwaltungsrolle, die gleichzeitig sämtliche Workspace-Daten lesen kann. Diese dienstbedingte Besonderheit muss im Rollenmodell berücksichtigt werden. Die beiden Aussagen können nebeneinander bestehen, wenn die Ausnahme klar benannt ist.
+
+3. Standardzugriffe, technische Identitäten und Notfallzugriffe brauchen erkennbare Grenzen
+
+Mehrere Regeln sind für den Normalbetrieb formuliert, gelten sprachlich aber für alle Identitäten:
+
+- IAM-29 verlangt für alle privilegierten Rollenzuweisungen eine Aktivierung.
+- IAM-30 lässt ausschließlich Viewer dauerhaft wirksam.
+- IAM-41 sieht dauerhaft berechtigte Bereitstellungsidentitäten vor.
+- IAM-42 erlaubt dauerhaft wirksame Wiederherstellungsrollen.
+
+Die Ausnahmen sind also vorhanden. Die allgemeinen Regeln müssen ihren Geltungsbereich entsprechend begrenzen. Ein geeigneter Einstieg wäre:
+
+> Für menschliche Standardzugriffe gelten folgende Aktivierungsbedingungen. Technische Identitäten und ausdrücklich geregelte Notfallzugriffe folgen den dafür beschriebenen Vorgaben.
+
+Bei den Notfallkonten reicht der Verweis auf eine Arbeitsanweisung für die zentralen technischen Eigenschaften nicht aus. Im eigenständig lesbaren Steckbrief sollten mindestens stehen:
+
+- ausschließlich cloudbasierte Konten und unabhängig vom führenden lokalen Verzeichnis,
+- dauerhaft aktive Rolle Global Administrator,
+- unabhängig nutzbare, phishing-resistente Authentifizierung,
+- gezielte Ausnahmen von Conditional-Access-Regeln, die den Notfallzugang blockieren könnten,
+- Überwachung und regelmäßige Funktionsprüfung.
+
+Microsoft beschreibt diese Eigenschaften ausdrücklich für Emergency Access Accounts. Das bedeutet keine generelle Ausnahme von starker Authentifizierung. [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access?trk=public_post_comment-text\&utm_source=chatgpt.com)
+
+Auch IAM-08 sollte präziser werden: „phishing-resistente und anwendungsbasierte Verfahren“ beschreibt keine eindeutige Auswahl. App-basierte MFA ist nicht automatisch phishing-resistent. Die zugelassenen Verfahren sollten konkret benannt und mit IAM-09 für privilegierte Konten abgestimmt werden. [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths?trk=public_post_comment-text\&utm_source=chatgpt.com)
+
+4. Beim Lebenszyklus verwalteter Identitäten besteht ein konkreter Widerspruch
+
+IAM-47 erlaubt eine gemeinsam genutzte User-assigned Managed Identity für mehrere Ressourcen. IAM-52 verlangt ihre Löschung, sobald „die Ressource“ entfällt. Dadurch könnte beim Rückbau einer einzelnen Ressource die Identität anderer Ressourcen gelöscht werden. 
+
+Hier würde ich ausdrücklich unterscheiden:
+
+| Identitätsart | Richtige Lebenszyklusregel |
+| --- | --- |
+| System-assigned Managed Identity | Entfällt mit ihrer zugehörigen Ressource. Verbleibende Rollenzuweisungen werden bereinigt |
+| User-assigned Managed Identity | Wird erst gelöscht, wenn keine berechtigte Nutzung mehr besteht |
+| Gemeinsam genutzte User-assigned Managed Identity | Vor der Löschung werden sämtliche zugeordneten Ressourcen und Verwendungszwecke geprüft |
+
+Diese Unterscheidung entspricht den unterschiedlichen Lebenszyklen der beiden Identitätsarten. [Microsoft Learn](https://learn.microsoft.com/azure/active-directory/managed-identities-azure-resources/overview/?utm_source=chatgpt.com)
+
+Auch IAM-50 und IAM-51 benötigen diese Trennung: Eine System-assigned Managed Identity ist keine eigenständige Azure-Ressource, die separat in einer Ressourcengruppe liegt und wie eine User-assigned Managed Identity benannt und getaggt wird.
+
+Die gemeinsame Nutzung würde ich außerdem an einen gemeinsamen Zweck und eine gemeinsame Verantwortlichkeit binden. Gleiche Rechte allein sind noch kein ausreichender Grund, Identitäten zusammenzufassen.
+
+5. Die Bereitstellungsidentitäten brauchen drei zusätzliche Präzisierungen
+
+Die Trennung zwischen Planung und Anwendung ist sinnvoll. Die aktuelle Beschreibung ist aber an folgenden Stellen zu knapp:
+
+| Stelle | Befund | Änderung |
+| --- | --- | --- |
+| IAM-61: „lesende Identität“ | Reiner Lesezugriff auf den Terraform-State kann für den normalen Ablauf einschließlich State Locking unzureichend sein | Leserechte auf Zielressourcen und erforderliche Backend-Rechte getrennt beschreiben |
+| IAM-58/59: Bindung an die „Ausführungsumgebung“ | Es bleibt unklar, ob GitHub Environment, Runner oder eine andere Umgebung gemeint ist | Den tatsächlich verwendeten Mechanismus nennen und seine Schutzbedingungen festlegen |
+| IAM-63: Rechtevergabe nur an technische Identitäten | Damit ist noch nicht begrenzt, an welche technischen Identitäten welche Rollen vergeben werden dürfen | Zulässige Rollen, Empfänger und Zuweisungsbereiche eingrenzen |
+
+HashiCorp beschreibt für das Azure-Backend State Locking und empfiehlt „Storage Blob Data Contributor“ auf dem State-Container. Daraus folgt: Die Identität kann gegenüber den Zielressourcen lesend sein und trotzdem begrenzte zusätzliche Rechte am Backend benötigen. Das sollte IAM-61 zulassen, ohne die Trennung zur Apply-Identität aufzugeben. [HashiCorp Developer](https://developer.hashicorp.com/terraform/language/backend/azurerm?utm_source=chatgpt.com)
+
+Bei GitHub reicht die Bindung an ein Environment allein nicht als Beschreibung der Schutzwirkung. Relevant sind insbesondere zulässige Branches, erforderliche Freigaben, Selbstfreigaben und mögliche Umgehungen durch Administratoren. Diese Schutzbedingungen sollten im Steckbrief knapp stehen, soweit darauf die Sicherheit der Identität beruht. [GitHub Docs](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments?utm_source=chatgpt.com)
+
+Für IAM-63 unterstützt Azure Bedingungen sowohl für Rollen als auch für konkrete Empfänger. Eine Begrenzung auf den Typ Service Principal allein stellt noch keine Workload-Zugehörigkeit sicher. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-portal?utm_source=chatgpt.com)
+
+Auch „Diese Kette ist zweistufig und endet dort“ in IAM-65 beschreibt zunächst eine Absicht. Es fehlt die prüfbare Aussage, welche Rechte die nächste Delegationsstufe ausschließt.
+
+6. Mehrere technische Aussagen sollten korrigiert werden
+
+| Stelle | Bewertung und Korrektur | Beleg |
+| --- | --- | --- |
+| IAM-67: Verzeichnisschnittstellen als Beispiel für notwendige App Registrations | Microsoft Graph kann auch mit Managed Identities genutzt werden. Der Zugriff auf eine Verzeichnisschnittstelle allein begründet daher keine App Registration | [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/entra-powershell/grant-api-permissions-managed-identity?view=entra-powershell\&utm_source=chatgpt.com) |
+| Abschnitt 1.12 und 2.1: Rechteentzug wirkt erst mit dem nächsten Token | Zu pauschal. Token, Gruppenmitgliedschaften, Berechtigungsprüfung des Zieldienstes und Caches müssen unterschieden werden. Ein Sitzungswiderruf garantiert ebenfalls keine sofortige Unterbrechung jedes Zugriffs | [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access?utm_source=chatgpt.com) |
+| Abschnitt 2.1: Managed Identities fallen mit ihrer Region aus | Für User-assigned Managed Identities so nicht richtig. Microsoft unterscheidet die regionale Verwaltungsressource vom global verfügbaren Service Principal. Bereits konfigurierte Nutzungen in anderen Regionen fallen nicht allein wegen der Erstellungsregion aus | [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq?utm_source=chatgpt.com) |
+| Abschnitt 2.2: Jede gelöschte Gruppe ist 30 Tage wiederherstellbar | Auf den tatsächlich verwendeten Gruppentyp und dessen Herkunft begrenzen. Die dokumentierte Wiederherstellung von Cloud Security Groups ist derzeit als Preview ausgewiesen. Daraus folgt keine allgemeine Zusage für synchronisierte Gruppen | [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/users/groups-restore-deleted?utm_source=chatgpt.com) |
+| Abschnitt 2.2: Gelöschte Custom Role lässt bestehende Zuweisungen sofort unwirksam werden | Azure verhindert grundsätzlich das Löschen einer Custom Role, solange darauf verweisende Zuweisungen bestehen. Das Fehlerbild muss entsprechend angepasst werden | [Microsoft Learn](https://learn.microsoft.com/azure/role-based-access-control/custom-roles?utm_source=chatgpt.com) |
+
+Die Zeiten in Abschnitt 2.3 sollten daran anschließend überprüft werden. Insbesondere lässt sich aus einem ausgeführten Rechteentzug keine allgemeine Zusage ableiten, dass alle Zugriffe innerhalb einer Stunde wirksam beendet sind.
+
+Außerdem nennt Abschnitt 2.3 eine zweistündige Erkennung mit Verweis auf Abschnitt 1.11. Dort stehen jedoch keine entsprechenden Auswertungsintervalle. Die Herkunft dieses Planungswerts ist innerhalb des geprüften Textes nicht nachvollziehbar.
+
+7. Der Abgleich mit Monitoring zeigt sinnvolle Ergänzungen
+
+Die konkreten Identitätssignale gehören in diesen Steckbrief und sollten dort bleiben. Folgende Punkte würde ich harmonisieren:
+
+| Thema | Erforderliche Abstimmung |
+| --- | --- |
+| Empfängerklasse „Sofortreaktion“ | Monitoring definiert sie eng über ausgefallene Alarmierung beziehungsweise fehlende Nachweisprotokolle. IAM nutzt sie auch für Notfallanmeldungen und unzulässige Rollenvergaben. Die gemeinsame Definition muss diese Fälle einschließen |
+| Leserechte auf Protokolle | Monitoring beschreibt Leserechte des Workload-Teams. IAM sieht für Data Viewer eine Aktivierung vor. Im Monitoring-Brief sollte erkennbar werden, ob das Leserecht aktivierbar oder dauerhaft ist |
+| Verwaltungsrollen mit Datenzugriff | Die Besonderheit aus MON-20 muss als dienstspezifische Ausprägung des IAM-Rollenmodells erkennbar sein |
+| Nachweispflichtige Protokolle | IAM-79 sollte eindeutig sagen, welches Aufbewahrungsprofil für diese Quellen anzuwenden beziehungsweise zu beantragen ist |
+
+IAM-77 sollte außerdem die wesentlichen Anmeldeprotokolle namentlich unterscheiden: interaktive Benutzeranmeldungen, nicht interaktive Benutzeranmeldungen, Service Principals und Managed Identities. Microsoft führt diese als getrennte Protokollkategorien. Die Sammelbezeichnung „Anmeldeprotokolle“ lässt ihren verbindlichen Umfang offen. [Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options?utm_source=chatgpt.com)
+
+„Revisionsfest“ in IAM-34 würde ich nicht allein der Microsoft-Protokollierung zuschreiben. Der Nachweis hängt zusätzlich von Export, Aufbewahrung, Zugriffsschutz und Vollständigkeit ab.
+
+8. Die Aufgabenübersicht ist brauchbar, enthält aber Unklarheiten
+
+Abschnitt 3.3 ist eine gute Grundlage für die Workload-Teams. Diese Stellen würde ich nachziehen:
+
+- Abschnitt 3.2 nennt die Rollenzuordnung nach IAM-18 zunächst als automatisch bereitgestellte Leistung und anschließend als nicht automatisiert bereitgestellt. Das widerspricht sich innerhalb desselben Absatzes.
+- IAM-44 weist die Nachführung manueller Änderungen ausschließlich dem Workload-Team zu. Für Änderungen an Plattformressourcen muss IT-CT zuständig bleiben.
+- IAM-87 lässt das Team Identitäten mit der Ressource entfernen. Hier muss die oben beschriebene Ausnahme für gemeinsam genutzte Identitäten berücksichtigt werden.
+- IAM-88 verlangt die Benennung benötigter Verzeichnisberechtigungen. Der erwartete Nachweis enthält bisher nur Verantwortlichen und Zweck. Die Berechtigungsliste und ihre Freigabe fehlen darin.
+- IAM-92 verlangt Erreichbarkeit für zugeordnete Alarme. Die Alarmtabelle nennt als Bearbeiter durchgehend IT-CT. Welche Alarme dem Workload-Team tatsächlich zugeordnet werden, sollte erkennbar sein. 15 Identity & Access Services – Servicebrief.md
+
+9. Die Sprache sollte näher an den tatsächlich eingesetzten Produkten liegen
+
+Hier wird dein Wunsch nach allgemein bekannten und auffindbaren Begriffen noch nicht ausreichend erfüllt:
+
+| Derzeit | Vorschlag |
+| --- | --- |
+| Aktivierungsverfahren des Mandanten | Microsoft Entra Privileged Identity Management, kurz PIM |
+| Zugriffsbedingungen | Conditional Access, beim ersten Auftreten kurz erläutert |
+| Rollenverfügbarkeit | Eligible Assignment beziehungsweise Berechtigung zur Rollenaktivierung, sofern das gemeint ist |
+| Rechtevergaberechte | Berechtigung zur Verwaltung von Rollenzuweisungen |
+| Vertrauensstellung | Workload Identity Federation beziehungsweise Federated Identity Credential, passend zum beschriebenen Gegenstand |
+| Ausführungsumgebung | GitHub Environment oder Runner ausdrücklich unterscheiden |
+| Zustandsspeicher | Terraform-State beziehungsweise State-Backend |
+| Verzeichnisschnittstelle | Microsoft Graph, soweit gemeint |
+| Höherwertige Lizenz | Die benötigte Lizenz oder zulässigen Lizenzalternativen konkret nennen |
+
+Bei IAM-71 sollte zudem deutlich werden, dass es um technische Zugriffe externer Anwendungen auf eure Ressourcen geht. Die derzeitige Formulierung kann auch als allgemeine Vorgabe für die Benutzeranmeldung an jeder SaaS-Anwendung verstanden werden.
+
+Für die Überarbeitung würde ich zuerst Rollenabgrenzung, Notfallzugänge, Identitätslebenszyklus und Bereitstellungsrechte korrigieren. Danach folgen Wiederherstellung, Abgleich mit Monitoring und sprachliche Kürzungen. Die eigenständige Lesbarkeit lässt sich dabei durch präzisere Begriffe und vollständige Bedingungen verbessern, ohne die Struktur zu erweitern.
