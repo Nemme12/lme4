@@ -1,0 +1,132 @@
+Die beiden Steckbriefe haben eine brauchbare Grundlage. Vor allem die Trennung von Plattformleistung und Workload-Beitrag sowie die Betrachtung konkreter Ausfallszenarien helfen dem Leser. Ich würde sie aber vor der weiteren Verwendung überarbeiten: Einige Aussagen versprechen technisch mehr, als die beschriebene Konfiguration tatsächlich sicherstellt. Hinzu kommen Widersprüche und ungewöhnliche Übersetzungen.
+
+Geprüft sind „Networking & Connectivity“ und „Compute Services“, jeweils Fassung 2.0, einschließlich Abschnitt 4. Abschnitt 5 und folgende bleiben außen vor. Sinnvolle Wiederholungen zwischen den Briefen habe ich ausdrücklich nicht als Mangel gewertet.
+
+1. Die Begriffe erschweren bei beiden Briefen das Verständnis
+
+Die konsequente Umschreibung von Azure-Begriffen führt teilweise dazu, dass der Leser erst übersetzen muss, welche Ressource oder Einstellung gemeint ist. Die konkreten Produktnamen stehen häufig erst in Abschnitt 4.
+
+Ich würde den etablierten Begriff direkt verwenden und bei der ersten Nennung knapp erklären:
+
+| Bisherige Formulierung | Verständlichere Bezeichnung |
+|---|---|
+| Netzwerkzone / Konnektivitätszone | Workload-VNet / Hub-VNet |
+| Anbindung / Gateway-Durchgriff | VNet Peering / Gateway Transit |
+| Regelgruppe / Adressobjekt | Rule Collection Group / IP Group |
+| Veröffentlichungsstrecke / Zugang / Abwehrrichtlinie | Application Gateway / Listener / WAF Policy |
+| Dedizierte Leitung | ExpressRoute, bei Bedarf ausdrücklich ExpressRoute Direct |
+| Rechensystem / Abbildfassung / zentrale Abbildquelle | Virtuelle Maschine (VM) / Image Version / Azure Compute Gallery |
+| Vertrauenswürdiger Start | Trusted Launch mit Secure Boot und vTPM |
+| Vom Dienst selbst getragene Identität | System-assigned Managed Identity |
+| Überwachungsagent / Aufnahmeregel | Azure Monitor Agent (AMA) / Data Collection Rule (DCR) |
+| Erweiterte Ausbaustufe des Serverschutzes | Microsoft Defender for Servers Plan 2 |
+
+Besonders „Zone“ und „Standort“ sollten eindeutiger sein. Ein VNet, eine Availability Zone, eine Azure-Region und ein ExpressRoute-Peeringstandort sind unterschiedliche Dinge. Die jetzigen Formulierungen vermischen diese Ebenen sprachlich.
+
+Für die spätere KI-Auswertung ist diese Präzision ebenfalls wichtig: „Zentrale Abbildquelle“ beschreibt eine Funktion, „Azure Compute Gallery“ benennt die tatsächlich zu prüfende Ressource.
+
+2. Networking & Connectivity: die wichtigsten fachlichen Korrekturen
+
+| Stelle | Kritischer Befund | Empfohlene Änderung |
+|---|---|---|
+| NET-14 bis NET-16: erzwungener Firewall-Pfad | Eine Standardroute zur Firewall garantiert nicht, dass sämtlicher ausgehender Verkehr und Verkehr zwischen VNets die Firewall passiert. Spezifischere Routen können Vorrang haben. Insbesondere überschreibt `0.0.0.0/0` keine Private-Endpoint-Route. | Die benötigten Routen für Internet, Unternehmensnetz, andere VNets und Private Endpoints getrennt festlegen. Den tatsächlich wirksamen Hin- und Rückweg prüfen. NET-20 ist dafür bereits ein guter Ansatz. |
+| NET-39 und Erläuterung zur Regelreihenfolge | „Niedrigere Prioritätszahl wird zuerst ausgewertet“ beschreibt Azure Firewall unvollständig. Network Rules werden vor Application Rules verarbeitet, unabhängig von der Priorität ihrer Rule Collection Groups. | Die Reihenfolge nach Regeltyp und Policy-Vererbung berücksichtigen. Keine allgemeine Vorrangwirkung zentraler Regeln allein aus einem Prioritätsband ableiten. |
+| NET-36 und NET-37 | Jede Regel soll Quelle und Ziel über IP Groups ausdrücken. Gleichzeitig sollen Internetziele ausschließlich als FQDN angegeben werden. Das passt als pauschale Vorgabe nicht zusammen. | IP Groups für IP-basierte Quellen und Ziele vorgeben. FQDN-Ziele ausdrücklich als andere zulässige Zielform behandeln. |
+| NET-54 bis NET-58 und Abgrenzung | Die Aussage, eine fehlende Verknüpfung der Private DNS Zone mit dem Workload-VNet führe zur öffentlichen Auflösung, ist zu pauschal. Bei zentraler Auflösung kann die Verknüpfung am Hub-VNet ausreichen. | Den konkreten DNS-Pfad beschreiben: Workload → Firewall DNS Proxy → zentraler Resolver. Daraus ableiten, welche VNet Links erforderlich sind. |
+| NET-93: Transportverschlüsselung | Das Sperren bestimmter Ports stellt keine Transportverschlüsselung sicher. Ein erlaubter Port ist kein Nachweis für TLS oder eine andere Verschlüsselung. | Portfreigaben als ergänzende Kontrolle beschreiben. Die Verschlüsselung an den beteiligten Diensten konfigurieren und über NET-94 nachweisen. |
+| Abschnitt 2.3: Wiederanlaufzeit | Die Summe von 2 Stunden 15 Minuten verwendet 15 Minuten Erkennung für „Sofortreaktion“. Der Verlust einer Standardroute oder NSG ist in Abschnitt 1.11 aber „Bereitschaft“ zugeordnet. | Entweder eine passende Erkennungszeit für diese Signale festlegen oder die Summe ausdrücklich auf die tatsächlich abgedeckten Fehlerbilder begrenzen. |
+
+Die technischen Korrekturen zu Routing, Firewall-Regelreihenfolge und DNS ergeben sich unmittelbar aus der Microsoft-Dokumentation. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview?utm_source=chatgpt.com)
+
+NET-14 würde ich beispielsweise so formulieren:
+
+> Der Internetverkehr der Workload-Subnetze wird über eine Standardroute zur zentralen Azure Firewall geführt. Für weitere zu filternde Zielnetze werden erforderliche spezifische Routen eingerichtet. IT-CT prüft den wirksamen Hin- und Rückweg einschließlich der Verbindungen zu Private Endpoints.
+
+Damit bleibt die Vorgabe im Steckbrief verständlich und prüfbar, ohne eine falsche Wirkung der Standardroute zu behaupten.
+
+Drei weitere Punkte würde ich korrigieren:
+
+- In Abschnitt 2.2 ist der Verlust einer Routentabelle automatisch mit einem unbemerkten Firewall-Bypass gleichgesetzt. Je nach verbleibenden Routen und Ausgangskonfiguration kann auch die Verbindung ausfallen. Beide Folgen müssen berücksichtigt werden.
+- Die Aussage in Abschnitt 1.11, ohne Flow Logs seien NSG-Regeln weder herleitbar noch prüfbar, ist zu weitgehend. Die Kommunikationsmatrix liefert die fachliche Grundlage. Flow Logs ergänzen diese um beobachteten Verkehr.
+- In Abschnitt 4.1 fehlt beim Verlassen der Plattform der Internet-Ausgang über die Firewall. In Abschnitt 4.2 ist beim DDoS-Network-Protection-Preismodell die enthaltene Zahl öffentlicher IP-Adressen maßgeblich, nicht eine enthaltene Zahl geschützter Netze. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison?utm_source=chatgpt.com)
+
+Bei der Wiederherstellung fehlt außerdem eine entscheidende Voraussetzung: Der zentrale Bereitstellungsweg muss auch dann nutzbar sein, wenn Hub-Netzwerk oder DNS ausgefallen sind. Falls Runner, Terraform-State oder notwendige Zugänge davon abhängen, sollte der Brief den verfügbaren Wiederherstellungszugang nennen. Andernfalls bleiben die Wiederanlaufwerte unvollständig begründet.
+
+3. Compute Services: mehrere Vorgaben müssen präzisiert werden
+
+Der Compute-Brief hat mehr unmittelbaren Korrekturbedarf. Besonders Berechtigungen, Geheimnisse, Stilllegung und technische Durchsetzung sind betroffen.
+
+| Stelle | Kritischer Befund | Empfohlene Änderung |
+|---|---|---|
+| COM-27: Trennung der Berechtigungsebenen | „Eine Rolle auf der Ressource gewährt keinen Zugang zum Gastbetriebssystem“ ist falsch. Bestimmte Azure-Rechte erlauben über Run Command die Ausführung von Befehlen im Betriebssystem. | Direkte Betriebssystemanmeldung von indirekter administrativer Kontrolle unterscheiden. Rechte für Run Command und VM Extensions ausdrücklich berücksichtigen. |
+| COM-24, COM-29 und COM-31 | Der privilegierte Zugang arbeitet mit Kennwortabruf. Gleichzeitig soll die kennwortbasierte Fernanmeldung abgeschaltet sein. Die zentrale Zugangsverwaltung löst diesen technischen Widerspruch nicht automatisch. | Für Windows und Linux den tatsächlichen Anmeldeweg benennen. Beispielsweise unterscheiden zwischen gesperrtem direktem Zugang und kontrollierter Anmeldung über PAM. |
+| COM-34 und COM-35: Geheimnisse | Das vollständige Verbot privater Schlüssel und Tokens im Dateisystem ist zu pauschal. Es erfasst auch technisch erforderliche, kontrolliert verwaltete Schlüssel. Zudem ist nicht jeder Fund automatisch eine Offenlegung. | Unkontrollierte Ablage verbieten. Erforderliche lokale Schlüssel oder Zertifikate mit privatem Schlüssel durch Schutz-, Zugriffs- und Lebenszyklusvorgaben erfassen. |
+| COM-06 gegenüber COM-103 | COM-06 verlangt ausschließlich die zentrale Image-Quelle. COM-103 lässt deren Verbindlichkeit offen und erlaubt bis dahin Hersteller-Images. | Eine eindeutige Übergangsregel festlegen. Beide Zeilen dürfen nicht gleichzeitig unterschiedliche verbindliche Quellen nennen. |
+| COM-16 gegenüber COM-82 | COM-16 koppelt die Entfernung der VM an den Abschluss der Backup-Aufbewahrungsfrist. COM-82 verlangt ausdrücklich die Aufbewahrung nach der Stilllegung. | VM-Stilllegung und spätere Löschung der Sicherungsdaten als getrennte Schritte beschreiben. |
+| COM-50, COM-54 und COM-64 | Updates sollen ausschließlich im Wartungsfenster laufen. Gleichzeitig aktualisiert sich der Schadsoftwareschutz selbsttätig. Definitionsupdates sind zusätzlich im allgemeinen Patchumfang enthalten. | Betriebssystem-Patches, Schutzsignaturen und gegebenenfalls Sicherheitsagenten getrennt regeln. |
+| COM-108 und COM-109 | Der Ausschluss eines Images aus der Auswahl „latest“ verhindert nicht seine gezielte Verwendung über die konkrete Version. | Die Bereitstellung auf freigegebene Image-Versionen begrenzen. `excludeFromLatest` nur als ergänzende Einstellung behandeln. |
+| COM-115 bis COM-118 | Alle Vorgaben sollen präventiv erzwungen werden. Das ist für den gesamten Abschnitt einschließlich Gastkonfiguration und Verfahren keine belastbare Zusage. Auch eine abgelaufene Ausnahme korrigiert keine bestehende Ressource automatisch. | Je Vorgabe zwischen Verhinderung, automatischer Konfiguration, Erkennung und organisatorischem Nachweis unterscheiden. Für abgelaufene Ausnahmen die erforderliche Behebung festlegen. |
+
+Run Command kann unter Windows als `SYSTEM` ausgeführt werden. Die Rolle „Virtual Machine Contributor“ enthält die dafür erforderliche Berechtigung. Das ist gerade für die Bewertung der Bereitstellungsidentität relevant. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command?utm_source=chatgpt.com)
+
+Auch die Einschränkung von `excludeFromLatest` sowie die Trennung zwischen Policy-Ausnahme und Behebung bestehender Abweichungen sind dokumentiert. [Microsoft Learn](https://learn.microsoft.com/en-us/rest/api/compute/gallery-image-versions/create-or-update?view=rest-compute-2026-03-01\&utm_source=chatgpt.com)
+
+Für COM-27 wäre eine treffendere Formulierung:
+
+> Azure-Ressourcenverwaltung und Betriebssystemanmeldung werden getrennt berechtigt. Azure-Berechtigungen, die Befehle oder Erweiterungen im Gastbetriebssystem ausführen können, gelten ebenfalls als privilegierter Betriebssystemzugriff.
+
+COM-34 würde ich so fassen:
+
+> Zugangsdaten werden nicht fest in Images, Skripten oder ungeschützten Konfigurationsdateien hinterlegt. Anwendungen beziehen benötigte Geheimnisse über den freigegebenen zentralen Dienst. Technisch erforderliche lokale Schlüssel und Zertifikate mit privatem Schlüssel werden geschützt gespeichert, nur berechtigten Prozessen zugänglich gemacht und nach dem festgelegten Lebenszyklus erneuert.
+
+Damit bleiben konkrete Anforderungen erhalten, die sich auch tatsächlich umsetzen lassen.
+
+Bei der Alarmierung würde ich insbesondere folgende Begründungen überarbeiten:
+
+- Fehlendes Agenten-Heartbeat bedeutet zunächst fehlende Telemetrie. Es beweist noch keinen Ausfall der Anwendung.
+- Die Löschung einer VM löscht nicht zwangsläufig ihre Datenträger. Das hängt von `deleteOption` ab. Der Brief sollte die gewünschte Einstellung selbst festlegen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/virtual-machines/delete?utm_source=chatgpt.com)
+- Eine öffentliche IP-Adresse ist eine Abweichung vom Soll. Ob die VM tatsächlich erreichbar ist, hängt zusätzlich von den Zugriffskontrollen ab.
+- Die Behauptung, eine Änderung an Härtungseinstellungen geschehe „nicht versehentlich“, sollte entfallen. Die Reaktion muss sich nach der Schutzwirkung richten, nicht nach einer unterstellten Absicht.
+- Ein fehlgeschlagener Patchlauf darf nur dann bis zum nächsten Wartungsfenster warten, wenn dadurch die geltende Behebungsfrist eingehalten wird.
+
+Weitere kleinere, aber relevante Präzisierungen:
+
+| Stelle | Änderung |
+|---|---|
+| COM-11 | „Automatische Nachführung“ konkret als Automatic Extension Upgrade benennen und auf unterstützte Extensions begrenzen. `autoUpgradeMinorVersion` allein beschreibt keine verlässliche laufende Aktualisierung. |
+| COM-62 und COM-64 | Defender for Endpoint und den verwendeten Antivirus-Schutz ausdrücklich benennen. „Zusätzlich Schadsoftwareschutz der Plattform“ lässt offen, welche Komponente tatsächlich gemeint ist. |
+| Abschnitt 2.1: tägliches Backup | Ein Datenverlust von höchstens einem Tag setzt erfolgreiche Sicherungsläufe voraus. Maßgeblich ist das Alter des letzten nutzbaren Wiederherstellungspunkts. |
+| Abschnitt 4.2: verwaiste Ressourcen | Aufbewahrte Backups stillgelegter Systeme erbringen weiterhin eine Leistung. Sie gehören nicht pauschal zu Ressourcen „ohne Leistung“. |
+
+Die Unterscheidung der beiden Extension-Upgrade-Einstellungen ist auch für eine spätere automatisierte Prüfung wichtig. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/templates/microsoft.compute/2020-06-01/virtualmachinescalesets/extensions?utm_source=chatgpt.com)
+
+4. Zwischen den Briefen müssen wenige Regeln abgestimmt werden
+
+Hier geht es um widersprüchliche Aussagen, nicht um unerwünschte Wiederholungen.
+
+| Thema | Abstimmungsbedarf |
+|---|---|
+| Öffentlicher Abfragezugang zu Monitoring | NET-64 und NET-70 verlangen abgeschaltete öffentliche Endpunkte beziehungsweise befristete Ausnahmen. Der bereits geprüfte Monitoring-Brief erlaubt den öffentlichen Abfragezugang ausdrücklich. Dafür braucht es eine erkennbare, dienstspezifische Regel. |
+| Ausbleibende Protokolle | Networking ordnet das Ausbleiben einer Quelle pauschal „Arbeitstag“ zu. Monitoring unterscheidet kritische Quellen mit schnellerer Reaktion. Diese Differenzierung muss auch im Netzwerkbrief gelten. |
+| Bedeutung von „Sofortreaktion“ | Networking und Compute verwenden die Klasse für produktive Ausfälle. Die bisherige Definition im Monitoring-Brief ist dafür zu eng. Die zentrale Definition sollte diese Verwendung abdecken. |
+| Privilegierter Betriebssystemzugang | Der Verweis im Compute-Brief auf IAM Abschnitt 1.7 führt zum Änderungsweg produktiver Azure-Ressourcen. Er erklärt den privilegierten Windows-/Linux-Zugangsweg nicht ausreichend. |
+| Wiederholungsverbot | Aussagen wie „Der Steckbrief eines Dienstes benennt keines dieser Signale erneut“ widersprechen deinem gewünschten selbstständig lesbaren Aufbau. Diese Verbote sollten entfallen. |
+
+Eine passende gemeinsame Formulierung wäre:
+
+> Der Servicebrief enthält die für seine Nutzung erforderlichen Vorgaben einschließlich der relevanten Querschnittsanforderungen. Weiterführende Betriebsverfahren und gemeinsam gepflegte Detailfestlegungen werden gezielt referenziert.
+
+5. Kürzen würde ich vor allem die Erläuterungen
+
+Die Konfigurationsvorgaben sollten weitgehend erhalten bleiben. Kürzungspotenzial sehe ich hauptsächlich in den langen „Abgrenzung“-Absätzen und mehrfachen Erklärungen derselben Grenze.
+
+Beispielsweise wird im Compute-Brief mehrfach erklärt, dass eine einzelne VM nicht hochverfügbar ist und zonenredundante Datenträger keinen automatischen Neustart in einer anderen Zone bewirken. Eine knappe Erklärung und ihre konkrete Bedeutung im Wiederherstellungsabschnitt reichen.
+
+Für die spätere Übernahme in Cloud Controls würde ich innerhalb der bestehenden Struktur auf vier Dinge achten:
+
+- Jede Kennung enthält eine eindeutig prüfbare Verpflichtung.
+- Bedingungen wie Produktionsumgebung, Betriebssystem oder unterstützte SKU stehen direkt bei der Verpflichtung.
+- Herstellerfunktion, Bankvorgabe und heutiger Umsetzungsstand bleiben unterscheidbar.
+- Begründungen erläutern die Wirkung, ohne unbelegte Absolutaussagen wie „liest alles“, „immer“ oder „nicht wiederherstellbar“.
+
+Die größte Verbesserung entsteht damit durch präzisere Begriffe, widerspruchsfreie Sollwerte und kürzere Erläuterungen. Zusätzliche Kapitel sind dafür nicht erforderlich.
