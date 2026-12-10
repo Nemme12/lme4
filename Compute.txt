@@ -1,0 +1,130 @@
+Hier ist die Prüfung zu [06 Compute Services – Servicebrief(1).md](https://chatgpt.com/library?file_id=libfile_93a76a3df5e48191b7a6a1bdefbdd231&account_id=personal), Fassung 2.0 vom 09.12.2026.
+
+Geprüft sind Dokumentkopf und Abschnitte 1–4. Die Aufgabenverteilung zwischen SO-SEC und IT-CT bleibt offen.
+
+Der Steckbrief deckt die wesentlichen Themen ab. Korrigieren würde ich vor allem einige Sicherheitsannahmen, widersprüchliche Vorgaben und unnötig umschriebene Produktnamen.
+
+1. COM-27 enthält eine sicherheitsrelevante Falschaussage
+
+> „Eine Rolle auf der Ressource gewährt keinen Zugang zum Gastbetriebssystem.“
+
+So stimmt das nicht. Die Rolle Virtual Machine Contributor ermöglicht unter anderem Run Command und die Verwaltung von VM-Erweiterungen. Darüber können Befehle im Betriebssystem ausgeführt werden, bei Action Run Command beispielsweise als SYSTEM beziehungsweise root. Ein normaler RDP- oder SSH-Zugang ist dafür nicht erforderlich. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/virtual-machines/run-command-overview?utm_source=chatgpt.com)
+
+Besser:
+
+> Berechtigungen zur Verwaltung der Azure-Ressource und zur Anmeldung am Gastbetriebssystem werden getrennt vergeben. Verwaltungsfunktionen, die eine Befehlsausführung oder Rechteänderung im Gastbetriebssystem ermöglichen, gelten ebenfalls als privilegierter Betriebssystemzugriff.
+
+Das betrifft insbesondere die Bereitstellungsidentität aus COM-28. Der privilegierte Zugangsweg darf nicht nur RDP und SSH betrachten.
+
+2. Kennwörter, Schlüssel und Zertifikate sind zu pauschal verboten
+
+COM-24 beschreibt einen administrativen Zugang mit Kennwortabruf aus der zentralen Zugangsverwaltung. COM-31 schaltet gleichzeitig die kennwortbasierte Anmeldung ab.
+
+Hier müssen Windows und Linux beziehungsweise die tatsächlich verwendeten Zugangsverfahren unterschieden werden. Ein über PAM verwaltetes Kennwort bleibt technisch ein Kennwort.
+
+COM-34 verbietet außerdem jeden privaten Schlüssel und jedes Token im Dateisystem. Das kann beispielsweise mit einem benötigten TLS-Zertifikat samt privatem Schlüssel oder einem geschützten Credential-Cache kollidieren.
+
+Besser:
+
+> Zugangsdaten dürfen nicht ungeschützt oder dauerhaft in Skripten, Konfigurationsdateien und Aufgaben hinterlegt werden. Technisch erforderliche lokale Geheimnisse und private Schlüssel werden über ein freigegebenes Verfahren geschützt bereitgestellt, verwendet und erneuert.
+
+COM-35 und die Alarmtabelle sollten entsprechend zwischen unzulässig abgelegten Geheimnissen und vorgesehenem Schlüsselmaterial unterscheiden. Ein gefundenes Zertifikat ist nicht automatisch ein kompromittiertes Geheimnis.
+
+Der Verweis auf IAM Abschnitt 1.7 trägt zudem nicht die behauptete Beschreibung des privilegierten Betriebssystemzugangs. Dort geht es um den Änderungsweg für Azure-Ressourcen.
+
+3. Produktnamen gehören direkt in die Konfigurationstabelle
+
+Viele Formulierungen sind schwerer zu verstehen als die etablierten Begriffe:
+
+| Bisher | Präziser |
+|---|---|
+| Rechensystem | Virtuelle Maschine beziehungsweise Azure VM |
+| Vertrauenswürdiger Start | Trusted Launch mit Secure Boot und vTPM |
+| Zentrale Abbildquelle | Azure Compute Gallery |
+| Abbildfassung | Image Version |
+| Aktualisierungsdienst der Plattform | Azure Update Manager |
+| Überwachungsagent | Azure Monitor Agent |
+| Aufnahmeregel | Data Collection Rule |
+| Erweiterte Ausbaustufe des Serverschutzes | Microsoft Defender for Servers Plan 2 |
+| Endpunktschutzlösung | Microsoft Defender for Endpoint |
+| Startdiagnose | Boot Diagnostics |
+
+Die deutsche Erklärung kann jeweils einmal danebenstehen.
+
+COM-64 sollte ausdrücklich benennen, welches Produkt mit dem „zusätzlichen Schadsoftwareschutz“ gemeint ist. Der Leser darf daraus nicht versehentlich die Pflicht zu zwei parallel betriebenen Echtzeitschutzlösungen ableiten.
+
+4. Sicherung und Stilllegung widersprechen sich
+
+COM-16 verlangt, dass die Aufbewahrungsfrist der Sicherungen abgeschlossen ist, bevor die VM entfernt wird. COM-82 verlangt dagegen, Sicherungen nach der Stilllegung weiter aufzubewahren.
+
+Die VM muss gelöscht werden können, während benötigte Backups fortbestehen.
+
+Besser für COM-16:
+
+> Vor der Löschung der VM sind Datenbehandlung, Entzug der Zugänge, verbleibende Backup-Aufbewahrung und Behandlung zugehöriger Datenträger dokumentiert und umgesetzt beziehungsweise verbindlich festgelegt.
+
+Weitere Korrekturen:
+
+- Ein abgetrennter Datenträger ist nicht automatisch unwiederherstellbar. Vorhandene VM-Sicherungen können weiterhin einen früheren Stand enthalten. Es fehlt dann gegebenenfalls die weitere Sicherung aktueller Änderungen.
+- Die Aussage, ein Snapshot sei kein Backup, „weil er neben der Maschine liegt“, ist zu verkürzt. Entscheidend sind unter anderem Trennung, Schutz, Aufbewahrung und getestete Wiederherstellung.
+- Abschnitt 4.2 bezeichnet Sicherungspunkte stillgelegter Systeme als Kosten „ohne eine Leistung“. Sie erbringen weiterhin die ausdrücklich geforderte Wiederherstellungs- und Aufbewahrungsleistung.
+- COM-78/79 sollten konkret unterscheiden, ob die VM-Sicherung die erforderliche Anwendungskonsistenz erreicht oder ein zusätzliches anwendungsspezifisches Sicherungsverfahren benötigt wird.
+
+COM-75 erlaubt mehrere Sicherungspunkte täglich. Das muss im Backup-Steckbrief ebenfalls als nutzbares Profil beschrieben sein. Dessen pauschale Beschränkung auf tägliche VM-Sicherungen passt hierzu nicht.
+
+5. Patchen und Schutzaktualisierungen müssen getrennt werden
+
+COM-49 bis COM-54 binden Aktualisierungen einschließlich Definitionsupdates an Wartungsfenster. COM-64 verlangt gleichzeitig selbsttätige Schutzaktualisierungen.
+
+Hier würde ich unterscheiden:
+
+- Betriebssystem- und Paketupdates mit möglichem Neustart.
+- Laufende Aktualisierung der Malware-Erkennungsdaten.
+- Dringliche Sicherheitsupdates außerhalb des regulären Fensters.
+
+Ein fehlgeschlagener Wartungslauf darf außerdem nicht pauschal bis zum nächsten Fenster warten. COM-58 muss die geltende Behebungsfrist berücksichtigen.
+
+Bei COM-60 sollte klarer werden, wie Komponenten behandelt werden, die sowohl Anwendungsvoraussetzung als auch vom Betriebssystem-Paketmanager verwaltet sind. Die Abgrenzung anhand „Betriebssystem oder Anwendung“ allein ist dafür teilweise zu grob.
+
+6. Die Alarmtabelle enthält unbelegte Schlussfolgerungen
+
+| Aussage | Problem |
+|---|---|
+| Kein Lebenszeichen bedeutet, die Anwendung sei nicht arbeitsfähig | Auch Agent, Verbindung oder Datenaufnahme können ausgefallen sein |
+| Eine VM-Löschung nimmt die Datenträger mit | Das hängt von der Löschkonfiguration der zugehörigen Ressourcen ab |
+| Eine öffentliche IP macht die VM aus dem Internet erreichbar | Erreichbarkeit hängt zusätzlich von Routing, Filtern und geöffneten Diensten ab |
+| Eine Härtungsänderung geschieht nicht versehentlich | Die Absicht lässt sich aus dem Änderungsereignis nicht ableiten |
+| Datenträgerfüllung kündigt sich über Stunden an | Das hängt von Schreibverhalten und verbleibender Kapazität ab |
+| Eine überschrittene Patchfrist verträgt Bearbeitung am Arbeitstag | Die Dringlichkeit hängt weiterhin von Risiko und Ausnutzbarkeit ab |
+
+Die Einstufungen können als Standard bestehen bleiben. Die Begründungen sollten jedoch keine technischen Garantien oder Aussagen über die Absicht enthalten.
+
+COM-93 ist ebenfalls zu absolut: Nicht jedes Signal aus dem Gastbetriebssystem setzt zwingend den Azure Monitor Agent voraus. Der Steckbrief sollte den vorgesehenen Erfassungsweg je Signal benennen.
+
+7. Image-Freigabe und technische Durchsetzung sind noch nicht eindeutig
+
+COM-06 verlangt ausschließlich Images aus der zentralen Compute Gallery. COM-103 erklärt diese Herkunft für noch nicht verbindlich und erlaubt bis dahin Herstellerimages.
+
+Beides muss als Zielstandard und ausdrücklich beschriebene Übergangsregel zusammenpassen.
+
+Bei COM-108 reicht der Ausschluss einer Image Version aus `latest` nicht als Freigabesperre. `excludeFromLatest` verhindert lediglich ihre Auswahl über `latest`. Die explizite Verwendung einer bestimmten Version muss gesondert begrenzt werden. [Microsoft Learn](https://learn.microsoft.com/en-us/rest/api/compute/gallery-image-versions/create-or-update?view=rest-compute-2026-04-01\&utm_source=chatgpt.com)
+
+COM-115/116 verlangen außerdem, sämtliche Vorgaben aus Abschnitt 1 vorbeugend zu erzwingen. Das funktioniert nicht einheitlich für technische Einstellungen, Wiederherstellungsproben, Anwendungskonsistenz und organisatorische Nachweise.
+
+Besser:
+
+> Je Vorgabe ist festgelegt, ob sie bei Bereitstellung verhindert, automatisch konfiguriert, nachträglich geprüft oder durch einen dokumentierten Nachweis erfüllt wird.
+
+COM-118 sollte zusätzlich klarstellen: Der Ablauf einer Policy-Ausnahme stellt eine bereits abweichende Ressource nicht automatisch auf den Sollzustand zurück. Dafür braucht es gegebenenfalls eine separate Behebung. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure?utm_source=chatgpt.com)
+
+Die nach COM-120 ausgeschlossenen Rechenknoten sollten schließlich nicht pauschal als dauerhaft fehlerhafte Ressourcen dieses Angebots gezählt werden. Geltungsbereich und Prüfumfang müssen zusammenpassen.
+
+8. Die Selbstständigkeit des Steckbriefs lässt sich mit wenigen Änderungen verbessern
+
+Die Aussage am Anfang, Querschnittsvorgaben würden hier nicht wiederholt, widerspricht deinem gewünschten Aufbau. Ich würde sie ersetzen durch:
+
+> Dieser Steckbrief enthält die für den Betrieb virtueller Maschinen erforderlichen Vorgaben. Übergreifende Anforderungen werden soweit übernommen und konkretisiert, wie sie zum Verständnis und zur Nutzung des Services erforderlich sind.
+
+Die Beiträge des Workload-Teams in Abschnitt 3.3 würde ich grundsätzlich beibehalten. Sie machen den Brief praktisch nutzbar.
+
+Kürzen lassen sich dagegen die wiederholten Abgrenzungsabsätze sowie mehrfache Erläuterungen dazu, dass eine einzelne VM keine hochverfügbare Anwendung ergibt. Die gewonnenen Zeilen würde ich für konkrete Produktnamen, unterstützte Konfigurationen und eindeutig prüfbare Sollwerte verwenden.
