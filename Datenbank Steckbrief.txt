@@ -1,0 +1,142 @@
+Der Datenbank-Steckbrief hat mehrere fachlich relevante Fehler. Besonders die Aussagen zur Sicherung nach einer Serverlöschung, zur Sicherungsregion, zum RPO und zum Monitoring sollten vor der Übernahme in Cloud Controls korrigiert werden.
+
+Die gemeinsame Gliederung für die drei Dienste kannst du beibehalten. Innerhalb der Abschnitte braucht es jedoch eindeutig zugeordnete Sollwerte. Geprüft habe ich wieder den Kopf und die Abschnitte 1–4. Die genannten Bestandszahlen habe ich nicht unabhängig gegen eure Azure-Umgebung geprüft.
+
+1. Die drei angebotenen Dienste müssen bereits am Anfang eindeutig benannt werden
+
+Die Umschreibungen „Dienst mit logischem Server“, „Server mit eigener Instanz“ und „die beiden quelloffenen Maschinen“ machen diesen Brief unnötig schwer lesbar. Erst in Abschnitt 4 stehen die tatsächlichen Produktnamen.
+
+Ich würde die bestehenden Leistungsprofile so benennen:
+
+| Profil | Eindeutige Bezeichnung |
+|---|---|
+| P1 | Azure SQL Database |
+| P2 – PostgreSQL | Azure Database for PostgreSQL Flexible Server |
+| P2 – MySQL | Azure Database for MySQL Flexible Server |
+
+Anschließend reichen „Azure SQL“, „PostgreSQL Flexible Server“ und „MySQL Flexible Server“. Für gemeinsame Aussagen ist „Datenbankdienst“ oder „Datenbank-Engine“ verständlicher als „Maschine“.
+
+Die Unterscheidung ist auch fachlich erforderlich: Bei Azure SQL Database werden beispielsweise Backup-Aufbewahrung und Zonenredundanz auf Datenbank- beziehungsweise Elastic-Pool-Ebene konfiguriert. Sie hängen nicht pauschal am logischen Server. Die gegenteilige Aussage in Abschnitt 1.1 muss deshalb korrigiert werden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-change-settings?tabs=azure-portal\&view=azuresql\&utm_source=chatgpt.com)
+
+Dasselbe betrifft Abschnitt 3.2: Eine Azure SQL Database ist selbst eine über Azure Resource Manager bereitstellbare Ressource. Sie gehört damit nicht automatisch zusammen mit Schemata und Datenbankrollen ausschließlich in einen SQL-seitigen Änderungslauf des Workload-Teams. Hier sollte ausdrücklich stehen, wer die Datenbankressource einschließlich Leistungsstufe, Backup und Zonenredundanz bereitstellt. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/servers/databases?utm_source=chatgpt.com)
+
+2. Die Aussagen zur Sicherung nach einer Serverlöschung sind zu korrigieren
+
+Im Geltungsbereich und in der Verweistabelle steht sinngemäß:
+
+> Die dienstinterne Sicherung überdauert den Verlust des Servers nur bei georedundanter Ablage.
+
+Diese Aussage ist falsch. Georedundanz und Schutz vor den Folgen einer Ressourcenlöschung sind unterschiedliche Eigenschaften.
+
+| Dienst | Erforderliche Differenzierung | Beleg |
+|---|---|---|
+| Azure SQL Database | Georedundante PITR-Backups allein begründen keinen Schutz nach Löschung des logischen Servers. LTR-Backups können einen eigenen Wiederherstellungsweg bieten. Zusätzlich dokumentiert Microsoft inzwischen eine Wiederherstellung gelöschter logischer Server über Soft Delete als Preview. Deren Voraussetzungen dürfen nicht stillschweigend unterstellt werden. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?tabs=azure-portal\&view=azuresql\&utm_source=chatgpt.com) |
+| PostgreSQL Flexible Server | Für gelöschte Server besteht ein eigener Wiederherstellungsweg innerhalb von fünf Tagen, sofern die erforderlichen Backups noch verfügbar sind. Georedundanz ist dafür keine allgemeine Voraussetzung. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server?utm_source=chatgpt.com) |
+| MySQL Flexible Server | Auch hier ist die Wiederherstellung eines gelöschten Servers innerhalb von fünf Tagen unter den dokumentierten Voraussetzungen möglich. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-restore-dropped-server?utm_source=chatgpt.com) |
+
+DBS-66 enthält ein sinnvolles Schutzziel: Eine Serverlöschung soll nicht gleichzeitig die Rückfallebene beseitigen. Dafür muss aber je Dienst der tatsächlich vorgesehene Mechanismus genannt werden. Ein allgemeiner Verweis auf Georedundanz erfüllt diese Vorgabe nicht.
+
+Für Abschnitt 2.2 sollte außerdem zwischen folgenden Fällen unterschieden werden:
+
+- Daten wurden durch eine SQL-Anweisung verändert oder gelöscht.
+- Eine Datenbank wurde gelöscht.
+- Die Azure-Serverressource wurde gelöscht.
+- Die gesamte Region ist ausgefallen.
+
+Diese Fälle haben unterschiedliche Wiederherstellungswege und Fristen.
+
+Nach einem Restore müssen zudem die erforderlichen Betriebseinstellungen erneut geprüft werden. Beispielsweise wird ein wiederhergestellter MySQL Flexible Server zunächst ohne Hochverfügbarkeit bereitgestellt, auch wenn der ursprüngliche Server HA verwendet hat. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore?utm_source=chatgpt.com)
+
+3. Sicherungsregion, RPO und Aufbewahrungsdauer werden vermischt
+
+In Abschnitt 4.1 steht, die gekoppelte Region von Germany West Central sei West Europe. Richtig ist Germany North. Das ist für Datenstandort und Wiederherstellungsplanung eine wesentliche Korrektur. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/reliability/availability-zones-region-support?utm_source=chatgpt.com)
+
+Sicherungsregion und zulässige Wiederherstellungsregion sollten getrennt benannt werden. DBS-04 erlaubt neue Server ausschließlich in Germany West Central, während Abschnitt 2 eine Wiederherstellung in einer anderen Region vorsieht. Der Wiederherstellungsfall braucht daher eine ausdrückliche Regel.
+
+Bei DBS-120 wird unter „Anspruch an den Wiederherstellungspunkt“ beschrieben, wie weit zurück ein Datenstand benötigt wird. Das beschreibt überwiegend den erforderlichen Rückblick beziehungsweise die Aufbewahrung, nicht das RPO.
+
+| Begriff | Frage, die der Workload beantworten muss |
+|---|---|
+| RPO – tolerierbarer Datenverlust | Wie viel zuletzt entstandene Daten dürfen bei einem Ausfall verloren gehen? |
+| Aufbewahrungsdauer | Wie lange müssen frühere Datenstände verfügbar bleiben, um spät erkannte Fehler beheben zu können? |
+| RTO – Wiederanlaufzeit | Wie lange darf die Wiederherstellung bis zum nutzbaren IT-Service dauern? |
+
+Ein Workload kann beispielsweise fünf Minuten Datenverlust tolerieren und trotzdem frühere Stände über 30 Tage benötigen. Diese Anforderungen sollten getrennt abgefragt und nachgewiesen werden.
+
+Dass Abschnitt 2.3 ohne Wiederherstellungsprobe keine belastbaren Zeitwerte verspricht, ist dagegen richtig.
+
+4. Schreibvorgänge dürfen nach einem Verbindungsabbruch nicht pauschal wiederholt werden
+
+DBS-81 und DBS-124 verlangen, die unterbrochene Arbeit zu wiederholen. Dabei fehlt die Behandlung eines unbekannten Transaktionszustands.
+
+Ein Schreibvorgang kann bereits erfolgreich abgeschlossen worden sein, obwohl seine Bestätigung den Client nicht mehr erreicht. Eine Wiederholung kann dann beispielsweise eine Buchung doppelt ausführen. Microsoft weist ausdrücklich auf dieses Risiko hin. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry?WT.mc_id=dotnet-90136-dotnet\&utm_source=chatgpt.com)
+
+Ich würde DBS-81 so formulieren:
+
+> Die Anwendung behandelt vorübergehende Verbindungsfehler mit begrenzten Wiederholungsversuchen und Wartezeiten. Schreibende Vorgänge werden nur wiederholt, wenn ihre Wiederholung keine doppelte fachliche Wirkung erzeugt oder der Transaktionszustand zuvor geklärt wurde. Dieses Verhalten wird bei einer Umschaltprobe nachgewiesen.
+
+Der Satz „Ein Datenverlust durch eine nicht wiederholte Schreibanweisung liegt bei der Anwendung“ sollte entfallen. Er beschreibt weder den möglichen Transaktionszustand noch die erforderliche Schutzmaßnahme ausreichend.
+
+Auch DBS-125 würde ich ändern: Eine Umschaltung „ohne Änderungslauf“ ist unnötig streng und kann dem kontrollierten Änderungsweg widersprechen. Gemeint sein sollte:
+
+> Die Anwendung kann ohne Änderung ihres Programmcodes über einen dokumentierten Wiederanlaufweg auf das Wiederherstellungsziel umgestellt werden.
+
+5. Protokollierung und Metrikalarme brauchen unterschiedliche Vorgaben
+
+DBS-90 und DBS-99 behaupten, ein Metrikalarm funktioniere nur, wenn die Messwerte vorher nach Log Analytics übertragen wurden. Das ist falsch. Azure Monitor kann Metric Alerts unmittelbar auf Plattformmetriken auswerten. Log Search Alerts verwenden dagegen Protokolldaten. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types?utm_source=chatgpt.com)
+
+Eine passende Vorgabe wäre:
+
+> Plattformmetriken werden unmittelbar über Azure Monitor ausgewertet. Eine zusätzliche Übertragung nach Log Analytics erfolgt, soweit sie für längere Auswertungen oder die Verknüpfung mit Protokolldaten benötigt wird.
+
+Bei den Audit-Protokollen fehlt dagegen ein notwendiger Schritt: Eine Diagnostic Setting allein stellt nicht sicher, dass die gewünschten Datenbankereignisse überhaupt erzeugt werden.
+
+| Dienst | Im Steckbrief zu konkretisieren | Beleg |
+|---|---|---|
+| Azure SQL Database | Auditing Policy auf Server- oder Datenbankebene, benötigte Audit Actions beziehungsweise Action Groups und Weiterleitung der Audit-Ereignisse. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-setup?view=azuresql-db\&utm_source=chatgpt.com) |
+| PostgreSQL Flexible Server | Anmeldeprotokollierung sowie Einrichtung und Konfiguration von `pgaudit` für die erforderlichen Ereignisklassen. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/monitor/concepts-logging?utm_source=chatgpt.com) |
+| MySQL Flexible Server | `audit_log_enabled = ON`, erforderliche Ereignisse über `audit_log_events` und anschließende Weiterleitung. | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-audit-logs?utm_source=chatgpt.com) |
+
+DBS-87 sollte deshalb nicht pauschal „alle angebotenen Kategorien vollständig“ verlangen. Besser ist ein benanntes Mindestprofil je Dienst. Das muss mit DBS-89 zusammenpassen, wonach die Protokollierung einzelner Datenzugriffe gesondert entschieden wird.
+
+Dabei sollten auch sensible Abfrageinhalte berücksichtigt werden. Microsoft dokumentiert beispielsweise, dass bestimmte PostgreSQL-Protokollierungseinstellungen Kennwörter aus SQL-Anweisungen im Klartext erfassen können. [Microsoft Learn](https://learn.microsoft.com/nb-no/azure/postgresql/security/security-audit?utm_source=chatgpt.com)
+
+6. Einige vermeintlich offene Herstellerfragen sind bereits beantwortbar
+
+| Stelle | Ergebnis der Prüfung |
+|---|---|
+| DBS-26: Abschalten lokaler Authentisierung | PostgreSQL Flexible Server und MySQL Flexible Server unterstützen Microsoft-Entra-only-Authentisierung. Offen bleibt eure Umstellung der Konsumenten, nicht die grundsätzliche Herstellerfähigkeit. |
+| Abschnitt 1.3: Wechsel des Netzmodells erfordert immer Neuaufbau | Für PostgreSQL dokumentiert Microsoft inzwischen einen Wechsel von VNet Integration zu einer Private-Endpoint-fähigen Konfiguration. Dieser ist mit Unterbrechung verbunden und nicht umkehrbar. Die pauschale Neuaufbau-Aussage ist daher überholt. |
+| Abschnitt 1.6: Schlüsselherkunft bei einer Engine nicht nachweisbar | Ein fehlendes Feld im abgefragten Serverobjekt belegt keine technische Erhebungsgrenze. Azure SQL stellt den Encryption Protector über eine eigene Ressource bereit, einschließlich `ServiceManaged` beziehungsweise `AzureKeyVault`. |
+| Abschnitte 1.12 und 4.2: Abrechnungsmodell verhindert Zonenredundanz | Zonenredundanz hängt vom Service Tier und weiteren Voraussetzungen ab. Auch der Premium-Tier des DTU-Modells unterstützt sie. Ein Wechsel des Abrechnungsmodells ist daher nicht pauschal erforderlich. |
+
+Diese Punkte sind in den aktuellen Herstellerunterlagen beschrieben. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/security-how-to-entra?utm_source=chatgpt.com)
+
+Gerade für die spätere automatisierte Prüfung würde ich hier jeweils den tatsächlichen Ressourcentyp und die relevante Einstellung nennen. Formulierungen wie „bei einer der Maschinen“ sind dafür ungeeignet.
+
+7. Die Schnittstellen zu den anderen Steckbriefen brauchen wenige gezielte Korrekturen
+
+Der Verweis auf Secrets & Key Management für kundenverwaltete Verschlüsselungsschlüssel hat denselben Widerspruch wie im Compute-Brief: Der Secrets-Brief schließt dieses Angebot ausdrücklich aus. DBS-44 sollte daher ein gesondert freigegebenes Betriebsangebot voraussetzen, solange diese Leistung nicht angeboten wird.
+
+Beim Serverzertifikat ist die Abgrenzung anders: Die TLS-Zertifikate der verwalteten Datenbankendpunkte werden von Microsoft betrieben und erneuert. Der Workload muss die Zertifikatsprüfung und einen geeigneten Vertrauensspeicher sicherstellen. Die Bank-CA-Regeln aus Familie 04 lassen sich darauf nicht unverändert übertragen. Microsoft dokumentiert die erforderliche Behandlung von Zertifikatswechseln für PostgreSQL und MySQL ausdrücklich. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls?utm_source=chatgpt.com)
+
+Außerdem sollte DBS-37 eine konkrete TLS-Mindestversion nennen. „Aktuell als sicher geltende Fassungen“ ist ohne benannten Bezug kein eindeutiger Sollwert.
+
+Die Aussage, Datenbankrechte seien „allein über einen Nachweis des Workload-Teams“ prüfbar, ist ebenfalls zu eng. Sie sind nicht vollständig über Azure Resource Manager sichtbar. Eine automatisierte Prüfung über geeignet berechtigte Datenbankzugriffe ist aber möglich. Für eure späteren Cloud Controls sollte zwischen dem Prüfweg über Azure APIs und dem Prüfweg über SQL unterschieden werden.
+
+8. Kürzen würde ich vor allem Bestandskommentare und die Zuständigkeitsmatrix
+
+In den Abschnitten 1–4 stehen zahlreiche Bestandsbefunde, beispielsweise:
+
+- „Keiner der Server im Bestand …“
+- „Bei zehn der elf Server …“
+- „Sechs Server tragen …“
+- „Das ist der Grund, aus dem die Hochverfügbarkeit … fehlt.“
+
+Diese Aussagen machen den Sollkatalog länger und schnell veraltet. Die technische Anforderung und ihre wesentliche Grenze sollten hier stehen. Bestandszahlen, vermutete Entscheidungsgründe und Erfüllungsstände gehören in den gesonderten Bestandsabgleich.
+
+Besonders die Kostenbegründung für fehlende HA sollte entfallen: Sie ist im Brief nicht belegt. Zudem widerspricht „Hochverfügbarkeit fehlt durchgehend“ der vorherigen Beschreibung vorhandener Same-Zone-HA.
+
+Die Zuständigkeitsmatrix wiederholt sehr viele einzelne Konfigurationsschritte. Sie lässt sich innerhalb der bestehenden Gliederung nach Aufgaben bündeln, etwa Bereitstellung und Netz, Berechtigungen, Wartung, Sicherung und Wiederherstellung sowie Monitoring. Die genaue Zuständigkeit bleibt bereits an jeder DBS-Kennung erhalten.
+
+Die Workload-Beiträge in Abschnitt 3.3 würde ich dagegen beibehalten und fachlich korrigieren. Sie sind für den Leser der nützlichste Teil, weil sie aus den technischen Vorgaben konkrete Aufgaben und erwartete Nachweise machen.
