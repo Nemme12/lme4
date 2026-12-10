@@ -1,0 +1,33 @@
+Die Steckbriefe beschreiben einheitlich, **welchen Service die Azure-Plattform der DZ HYP anbietet, wie dieser ausgestaltet sein soll und wer welche Aufgaben übernimmt**. Sie verbinden damit eine verständliche Servicebeschreibung mit konkreten technischen und organisatorischen Vorgaben.
+
+Der Aufbau folgt einer gemeinsamen Systematik:
+
+| Abschnitt | Was erfährt der Leser? |
+|---|---|
+| **Serviceüberblick** | Zweck, Leistungsumfang und angebotene Varianten, Ansprechpartner, Bereitstellung, Schutzprofil und Freigabestatus. |
+| **1. Sollkatalog – Zielkonfiguration** | Welche Einstellungen und Anforderungen gelten sollen, wer sie umsetzt und zu welchen Schutzzielen sie beitragen. |
+| **2. Servicelevel und Wiederherstellung** | Welche Verfügbarkeit und Wiederherstellung technisch möglich sind, einschließlich Voraussetzungen, Abhängigkeiten und Grenzen. |
+| **3. Betriebsmodell und Zuständigkeiten** | Was die Plattform zentral übernimmt und welche Aufgaben und Nachweise beim Workload-Team verbleiben. |
+| **4. Weitere Serviceinformationen** | Ergänzende Angaben zu Hersteller, Datenverarbeitung, Kosten und Kapazität. |
+
+Die Vorgaben orientieren sich am **Schutzbedarf, den technischen Eigenschaften des jeweiligen Dienstes und dem Betriebsmodell der DZ HYP**. Betrachtet werden Vertraulichkeit, Integrität, Authentizität, Verfügbarkeit und Datenschutz. Eindeutige Kennungen machen einzelne Anforderungen referenzierbar. **Sollwerte beschreiben den angestrebten Zustand und sind kein Nachweis dafür, dass dieser bereits umgesetzt ist.** 15 Identity & Access Services – Servicebrief(1).md
+
+Jeder Steckbrief soll möglichst in sich verständlich sein. Querschnittsthemen wie Identitäten oder Monitoring liefern gemeinsame Grundlagen, die einzelnen Servicefamilien ergänzen ihre spezifischen Anforderungen. Verweise werden dort eingesetzt, wo eine übergreifende Regelung sinnvoll ist.
+
+**Für den schnellen Einstieg** reichen Serviceüberblick und Kapitel 3. Für technische Umsetzung und Prüfung ist Kapitel 1 maßgeblich, für die Eignung hinsichtlich Verfügbarkeit und Wiederanlauf Kapitel 2. Ziel ist, Services vergleichbar und nutzbar zu machen, Teams durch zentrale Plattformleistungen zu entlasten und verbleibende Verantwortung klar zu benennen. 13 Monitoring & Observability – Servicebrief.md
+
+- **Ziel:** Die Steckbriefe beschreiben, welche Services die Azure-Plattform der DZ HYP anbietet, welche Anforderungen dafür gelten und welche Leistungen Plattform und Workload-Team jeweils übernehmen sollen.
+
+- **Einheitlicher Aufbau:** Jeder Steckbrief enthält einen Serviceüberblick, einen technischen Sollkatalog, Servicelevel und Wiederherstellung, das Betriebsmodell mit Zuständigkeiten sowie ergänzende Serviceinformationen.
+
+- **Servicefamilien und Leistungsprofile:** Zusammengehörige Dienste werden in Servicefamilien gebündelt. Leistungsprofile unterscheiden die angebotenen Varianten und ihren jeweiligen Umfang.
+
+- **Querschnittsfunktionen:** Themen wie Monitoring, Identitäts- und Berechtigungsmanagement, Backup oder Security werden in eigenen Steckbriefen übergreifend definiert. Die einzelnen Servicefamilien beschreiben ergänzend, wie diese Vorgaben für ihren konkreten Dienst gelten.
+
+- **In sich verständlich und schlüssig:** Jeder Steckbrief soll den Service einschließlich seiner Anforderungen, Zuständigkeiten, Abhängigkeiten und Leistungsgrenzen möglichst vollständig erklären. Der Leser soll die wesentlichen Aussagen verstehen, ohne fortlaufend andere Dokumente öffnen zu müssen.
+
+- **Bewusste Wiederholungen und gezielte Verweise:** Wesentliche Vorgaben aus Querschnittsfunktionen dürfen deshalb im jeweiligen Servicebrief wiederholt und konkretisiert werden. Die Aussagen müssen dabei konsistent bleiben. Verweise werden dort verwendet, wo eine erneute Beschreibung keinen Mehrwert bietet.
+
+- **Schutzbedarf und konkrete Vorgaben:** Die Anforderungen orientieren sich an Vertraulichkeit, Integrität, Authentizität, Verfügbarkeit und Datenschutz sowie den technischen Möglichkeiten des Dienstes. Sollwerte, Zuständigkeiten und eindeutige Kennungen machen sie nachvollziehbar und prüfbar.
+
+- **Zielzustand und Umsetzungsstand:** Der Sollkatalog beschreibt den angestrebten Zustand. Offene Festlegungen und Abweichungen vom heutigen Stand werden gesondert geführt.
