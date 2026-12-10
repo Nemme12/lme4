@@ -1,0 +1,176 @@
+Der Steckbrief „14 Backup & Recovery Services“ enthält die richtigen Schutzziele und eine brauchbare Aufgabenteilung. Als verbindlicher Konfigurationskatalog ist er aber noch zu pauschal: Verschiedene Sicherungsverfahren werden zusammengefasst, obwohl ihre technischen Eigenschaften deutlich voneinander abweichen.
+
+Geprüft habe ich den Dokumentkopf und die Abschnitte 1–4. Abschnitt 5 und alles danach bleiben unberücksichtigt. Sinnvolle Wiederholungen gegenüber anderen Steckbriefen sind ausdrücklich kein Beanstandungsgrund.
+
+1. Die Sicherungsverfahren müssen früher und genauer unterschieden werden
+
+Der wichtigste fachliche Fehler steht in Abschnitt 4.1: Azure Files wird dort dem falschen Tresortyp zugeordnet.
+
+| Gesicherter Dienst | Zutreffende Zuordnung |
+|---|---|
+| Azure Virtual Machines | Recovery Services vault |
+| Azure Files | Recovery Services vault |
+| Azure Blob Storage | Backup vault |
+| Azure Data Lake Storage | Backup vault |
+
+Microsoft dokumentiert diese Zuordnung ausdrücklich. Für Azure Files sind dabei Snapshot Backup und Vaulted Backup zu unterscheiden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/backup-azure-files?utm_source=chatgpt.com)
+
+Diese kompakte Zuordnung gehört bereits zu den Leistungsprofilen oder nach Abschnitt 1.2. Sie erklärt dem Leser, worauf sich die folgenden Einstellungen beziehen.
+
+Außerdem vermischt der Brief zwei unterschiedliche Schutzwirkungen:
+
+- Operational Backup beziehungsweise Snapshots innerhalb des Quellsystems.
+- Vaulted Backup mit einer getrennten Sicherungskopie.
+
+Abschnitt 2.1 nennt für Blobs eine „fortlaufende Nachführung“, beschreibt damit aber den operativen Schutz. Gleichzeitig setzen BAK-27, BAK-28 und BAK-52 eine getrennte Sicherung voraus. Operational Backup für Blobs legt gerade keine zusätzliche Datenkopie im Vault ab. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/blob-backup-configure-manage?tabs=vaulted-backup\&utm_source=chatgpt.com)
+
+Mein Vorschlag für die Grunddefinition:
+
+> Für die Sicherungspflicht nach BAK-27 ist eine getrennte Sicherungskopie erforderlich. Operational Backup, Versionierung und lokale Snapshots ergänzen diesen Schutz. Das eingesetzte Sicherungsverfahren wird je Leistungsprofil ausdrücklich benannt.
+
+Für P2 fehlen zudem wesentliche Grenzen des Angebots, beispielsweise unterstützte Dateifreigaben, Storage-Tiers und Protokolle. Bei ADLS sind unter anderem NFS-/SFTP-Konten und bestimmte nachträglich auf HNS umgestellte Konten ausgeschlossen. Solche Grenzen entscheiden darüber, ob ein Workload das Angebot überhaupt nutzen kann. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-support-matrix?utm_source=chatgpt.com)
+
+2. Private Anbindung und Identitäten sind nicht für alle Profile gleich umsetzbar
+
+BAK-18 bis BAK-20 sowie Abschnitt 3.2 beschreiben einen generell privat angebundenen Vault. Das ist so technisch nicht richtig:
+
+- Backup vaults unterstützen aktuell keinen eigenen Private Endpoint.
+- Beim Azure-VM-Backup benötigen die Sicherung und Wiederherstellung ganzer Datenträger keinen Vault Private Endpoint.
+- Für die Wiederherstellung einzelner Dateien aus VM-Backups kann dieser dagegen relevant sein.
+- Ein Private Endpoint am Recovery Services vault gilt nicht automatisch für Azure-Files-Backup. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/backup/backup-azure-private-endpoints-concept?utm_source=chatgpt.com)
+
+BAK-18 sollte außerdem nicht versprechen, dass der gesamte Vault einschließlich seiner Azure-Verwaltungsebene öffentlich unerreichbar wird. Microsoft weist ausdrücklich darauf hin, dass der Vault bei abgeschaltetem öffentlichen Datenzugang weiterhin verwaltet werden kann. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/backup-azure-private-endpoints-configure-manage?utm_source=chatgpt.com)
+
+Die Vorgaben brauchen deshalb einen klaren Anwendungsbereich:
+
+> Private Endpoints und Public Network Access werden je Sicherungsverfahren konfiguriert. Für nicht unterstützte Verfahren ist der zulässige Dienstzugriff ausdrücklich beschrieben.
+
+Auch BAK-25 „Der Sicherungsvorgang greift mit einer verwalteten Identität zu“ ist zu allgemein. Blob- und ADLS-Backups verwenden die System-assigned Managed Identity des Backup vaults. Für Azure Files verlangt Microsoft dagegen weiterhin aktivierten Storage Account Key Access. Das ist eine relevante Abhängigkeit für den späteren Storage-Steckbrief. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/blob-backup-support-matrix?tabs=vaulted-backup\&utm_source=chatgpt.com)
+
+3. Die Härtungsanforderungen brauchen konkrete Azure-Einstellungen
+
+Die Schutzziele in BAK-09 bis BAK-17 sind sinnvoll. Begriffe wie „Festigkeit der Nachfrist“ oder „zweite Freigabestelle“ reichen für die Umsetzung aber nicht.
+
+| Vorgabe | Erforderliche Präzisierung |
+|---|---|
+| BAK-09/10 | Soft Delete und konkrete Soft-delete Retention benennen |
+| BAK-11/12 | Immutable vault und Zustand `Locked` benennen |
+| BAK-13/14 | Multi-user Authorization mit Resource Guard benennen |
+| BAK-15 | Azure Resource Lock, beispielsweise `CanNotDelete`, ausdrücklich nennen |
+| BAK-16 | Getrennte Administrationsrollen und ihre zulässigen Scopes festlegen |
+
+Dabei sind vier fachliche Korrekturen wichtig.
+
+Erstens: Nicht abschaltbares Soft Delete bedeutet nicht automatisch, dass die konfigurierte Nachfrist niemals verändert werden kann. Microsoft erlaubt Änderungen der Soft-delete Retention. Für bereits gelöschte Objekte gilt die beim Löschen wirksame Frist. BAK-10 beschreibt deshalb eine zusätzliche Schutzanforderung, keine automatische Produkteigenschaft. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/backup/secure-by-default?utm_source=chatgpt.com)
+
+Zweitens: BAK-45 und Abschnitt 1.12 behaupten allgemein, dass eine Aufbewahrungsverkürzung nicht auf bestehende Sicherungen wirkt. Diese Aussage muss an die wirksame Immutability-Konfiguration gebunden werden. Azure unterscheidet inzwischen auch zwischen Unveränderlichkeit über die gesamte Policy-Aufbewahrung und einer gesonderten, kürzeren Unveränderlichkeitsdauer. Für BAK-11 muss ausdrücklich die gesamte Aufbewahrungsdauer geschützt sein. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept?utm_source=chatgpt.com)
+
+Drittens: Ein anderes Abonnement allein gewährleistet keine unabhängige Freigabe. BAK-14 muss ausschließen, dass dieselbe administrative Identität beide Bereiche kontrolliert. Außerdem unterscheiden sich die durch Resource Guard geschützten Operationen zwischen den Vault-Typen. Einige sind optional und müssen ausdrücklich eingeschlossen werden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept?utm_source=chatgpt.com)
+
+Viertens: Die Aussage in Abschnitt 2.2, ein gelöschter Vault sei grundsätzlich nicht wiederherstellbar, ist überholt. Microsoft dokumentiert inzwischen Soft Delete auch auf Vault-Ebene. Der Wiederherstellungsweg muss den tatsächlich verwendeten Funktionsstand berücksichtigen. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/backup/secure-by-default?utm_source=chatgpt.com)
+
+4. RPO, Sicherungshäufigkeit und Wiederherstellung sind teilweise falsch beschrieben
+
+Die tägliche VM-Sicherung in Abschnitt 2.1 kann ein gewählter Plattformstandard sein. Sie ist aber keine technische Grenze von Azure Backup. Mit einer Enhanced Policy sind VM-Backups bis zu alle vier Stunden möglich. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy?utm_source=chatgpt.com)
+
+Passender wäre:
+
+> Das Standardprofil sieht eine tägliche VM-Sicherung vor. Für kleinere RPO-Werte ist ein dafür freigegebenes Sicherungsprofil erforderlich.
+
+BAK-41 betrachtet außerdem nur den geplanten Sicherungsabstand. Für die tatsächliche Einhaltung des RPO zählen aber der Datenzeitpunkt des verfügbaren Wiederherstellungspunkts, ausgefallene Sicherungen und gegebenenfalls die Replikationsverzögerung.
+
+Eine besser prüfbare Ergänzung wäre:
+
+> Das Alter des jüngsten verwendbaren Wiederherstellungspunkts wird je Ressource gegen das vereinbarte RPO überwacht.
+
+Bei der Wiederherstellung in einer zweiten Region fehlen die Unterschiede zwischen GRS und Cross Region Restore. GRS allein bedeutet nicht, dass die Bank jederzeit eigenständig in der Partnerregion wiederherstellen kann. Ohne unterstütztes und aktiviertes CRR kann die Bereitstellung von der Katastrophenerklärung durch Microsoft abhängen. Zusätzlich kann die Replikation den erreichbaren Datenstand verzögern. Microsoft nennt für das Beispiel täglicher Sicherung bis zu 36 Stunden möglichen Datenverlust bei einem Regionsausfall. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/reliability/reliability-backup?utm_source=chatgpt.com)
+
+Die Partnerregionen würde ich konkret nennen:
+
+- Germany West Central → Germany North.
+- Sweden Central → Sweden South.
+
+Für die Zielregion müssen außerdem Zugangsberechtigung, benötigte Dienste und Wiederanlaufinfrastruktur geklärt sein. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/reliability/regions-list?utm_source=chatgpt.com)
+
+Weitere Korrekturen:
+
+- Abschnitt 1.12 schließt Wiederherstellungen im Minutenbereich generell aus, während Abschnitt 2.2 genau diese für einzelne Dateien beschreibt. Die Grenze muss je Wiederherstellungsumfang gelten.
+- Ohne Anwendungskonsistenz entsteht nicht zwingend ein dateisystemkonsistenter Stand. Azure kann auch crash-consistent sichern. [Microsoft Learn](https://learn.microsoft.com/azure/backup/backup-azure-vms-introduction?utm_source=chatgpt.com)
+- BAK-89 verlangt einen Wiederanlauf „ohne Datenverlust“. Das verwechselt Anwendungskonsistenz mit RPO. Gemeint sein sollte ein konsistenter, fachlich verwendbarer Stand zum gesicherten Zeitpunkt.
+- Die Erkennung eines ausgefallenen Backup-Jobs gehört zur laufenden Sicherungsüberwachung. Sie ist kein zwingend nacheinander durchlaufener Schritt jeder Wiederherstellungskette.
+
+5. Verschlüsselung und Löschung benötigen einen vollständigen Lebenszyklus
+
+BAK-49 fordert für Schlüssel „denselben Löschschutz und dieselbe Nachfrist wie die Sicherung“. Das trifft den eigentlichen Bedarf nicht.
+
+Entscheidend ist, dass alle zum Entschlüsseln benötigten Schlüsselversionen so lange verfügbar bleiben, wie entsprechende Sicherungen wiederherstellbar sein müssen. Zusätzlich sind Berechtigungen, Managed Identity und Erreichbarkeit des Key Vault erforderlich. Fehlende Schlüsselberechtigungen können Backup und Restore bereits verhindern, ohne dass der Schlüssel gelöscht wurde. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk-for-backup-vault?utm_source=chatgpt.com)
+
+Besser:
+
+> Benötigte Schlüsselversionen bleiben bis zum Ablauf aller davon abhängigen Sicherungen verfügbar. Schlüssel, Identität, Berechtigungen und Zugriffspfad werden in den Wiederherstellungstest einbezogen.
+
+Dazu besteht ein Widerspruch zum bereits geprüften Secrets-Steckbrief: Dieser schließt CMK für andere Azure-Dienste aus. Der Verweis auf Familie 04 liefert damit aktuell keine vollständige Leistung für BAK-48/49.
+
+BAK-44 und BAK-95 reduzieren die Datenschutzfrage auf „Backup-Aufbewahrung darf die Löschfrist nicht überschreiten“. Bei Sicherungen mit vielen Datensätzen und unterschiedlichen Löschzeitpunkten genügt diese Formel nicht.
+
+Es fehlt insbesondere die Behandlung bereits gelöschter Daten nach einem Restore. Die Datenschutzaufsicht beschreibt hierfür ein begründetes Löschkonzept, Schutzmaßnahmen und die erneute Löschung entsprechender Daten vor einer unzulässigen Weiterverarbeitung. [datenschutz-bayern.de](https://www.datenschutz-bayern.de/tbs/tb30/k12.html?utm_source=chatgpt.com)
+
+Im Steckbrief sollte deshalb stehen, dass Backup-Aufbewahrung, Unveränderlichkeit und der Umgang mit wiederhergestellten Löschfällen gemeinsam festgelegt werden.
+
+6. Mehrere interne Aussagen widersprechen sich
+
+Diese Befunde ergeben sich bereits vollständig aus den geprüften Abschnitten:
+
+| Stelle | Widerspruch oder Unklarheit | Änderung |
+|---|---|---|
+| Dokumentkopf / §3.2 | Alarmierung auf fehlgeschlagene Sicherungen ist einmal noch nicht erreicht und einmal automatisch enthalten | Den tatsächlichen Angebotsstand einheitlich beschreiben |
+| Produktstatus / BAK-56 | Regionsübergreifende Wiederherstellung ist nicht freigegeben, wird aber als verbindlich eingerichtet und erprobt verlangt | Zielvorgabe und aktuell nutzbare Leistung unmittelbar unterscheiden |
+| §3.1 / §3.2 | IT-CT ordnet Ressourcen zu, anschließend soll das Team selbst Ressourcen einer Richtlinie zuordnen | Antrag, fachliche Auswahl und technische Umsetzung trennen |
+| §3.1 / BAK-93 | Fachliche Freigabe liegt einmal beim Asset-Eigner und einmal beim Workload-Team | Prüfende und freigebende Stelle konsistent benennen |
+| Geltungsbereich / BAK-27 | Dienstinterne Datenbanksicherungen sind ausgeschlossen, die Sicherungspflicht verlangt aber allgemein einen Vault | Geltung auf unterstützte Profile begrenzen und Datenbankverfahren ausdrücklich einordnen |
+| BAK-55 / Wiederherstellungstests | Restore ist nur in derselben Umgebungsstufe erlaubt | Geschützte, isolierte Wiederherstellungs- und Testumgebungen ausdrücklich berücksichtigen |
+
+Die Trennung von Ziel und Ist ist bereits in der Lesehilfe erklärt. Sie sollte bei einer unmittelbar konsumierbaren Plattformleistung trotzdem ohne Rückgriff auf Abschnitt 5 erkennbar sein.
+
+7. Alarmierung und technische Durchsetzung sind noch nicht ausreichend prüfbar
+
+Die Alarmtabelle enthält sinnvolle Ereignisse. Ihre Einstufung überzeugt aber nicht durchgehend:
+
+- Eine angehaltene Sicherung wird pauschal „Arbeitstag“ zugeordnet. Bei einer notfallrelevanten Anwendung kann sie dieselbe Wirkung haben wie ein fehlgeschlagener Lauf.
+- Eine vollständig ungesicherte, notfallrelevante Ressource ist nicht weniger dringlich, nur weil die Lücke bereits länger besteht.
+- Eine Änderung über den zentralen Bereitstellungsweg ist nicht automatisch nur „Nachrichtlich“. Der fachliche Effekt kann trotzdem eine unzulässige Retentionsverkürzung sein.
+- „Erschöpfung der Ablagekapazität eines Tresors“ braucht eine konkret messbare Grenze oder Quote.
+- Bei gesperrter Unveränderlichkeit sollte zwischen verhindertem Änderungsversuch und tatsächlich verschlechtertem Schutz unterschieden werden.
+
+Für BAK-65 bis BAK-70 fehlen vor allem messbare Auslöser: erwarteter Sicherungszeitpunkt, zulässige Verzögerung, maximal zulässiges Alter eines Recovery Points und erforderliche Konsistenzklasse.
+
+Auch BAK-81 ist zu pauschal. Azure Policy arbeitet nicht durchgehend „für neue Ressourcen verhindernd“. Zur automatischen Backup-Konfiguration werden beispielsweise `DeployIfNotExists` und `AuditIfNotExists` eingesetzt. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/policy-reference?utm_source=chatgpt.com)
+
+Passender wäre:
+
+> Je Vorgabe ist festgelegt, ob sie durch Azure Policy verhindert, automatisch konfiguriert, nachträglich geprüft oder organisatorisch nachgewiesen wird.
+
+8. Kürzen würde ich vor allem die Erläuterungen und künstlichen Begriffe
+
+Viele Einleitungen erklären wiederholt, dass Backups erst im Schadensfall wirken, Sicherungslücken unbemerkt bleiben und Redundanz keine Datensicherung ersetzt. Einmal klar erklärt, müssen diese Aussagen nicht vor jeder Tabelle erneut stehen.
+
+Auch die „Abgrenzung“-Absätze wiederholen häufig lediglich die bereits vorhandene Verweistabelle.
+
+Folgende Begriffe würde ich vereinheitlichen:
+
+| Bisher | Verständlicher und technisch eindeutiger |
+|---|---|
+| Nachfrist | Soft-delete Retention, einmal deutsch erläutert |
+| Zweite Freigabestelle | Multi-user Authorization mit Resource Guard |
+| Leitplanke | Azure Policy, wenn diese konkret gemeint ist |
+| Zentrale Protokollablage | Zentraler Log Analytics Workspace |
+| Verwaltete Identität | Managed Identity |
+| Bereitstellungsweg | Zentrale Terraform-Pipeline, sofern tatsächlich gemeint |
+| Sicherungsstand | Recovery Point beziehungsweise Wiederherstellungspunkt |
+| Betroffenheitsanalyse | Business Impact Analysis, sofern das die verwendete Bankmethodik ist |
+
+Die Verweistabelle enthält außerdem noch die Aussage, andere Steckbriefe würden die Sollwerte dieses Briefs nicht wiederholen. Das widerspricht deinem gewünschten Aufbau. Ich würde sie ersetzen durch:
+
+> Dieser Steckbrief definiert die übergreifenden Backup-Anforderungen. Die einzelnen Service-Steckbriefe übernehmen die für ihre Nutzung erforderlichen Vorgaben und konkretisieren Sicherungsumfang, Verfahren und Zuständigkeiten.
+
+Die vorhandene Gliederung kann bleiben. Für die spätere Ableitung von Cloud Controls sollte jede Vorgabe innerhalb dieser Struktur eindeutig erkennen lassen: Für welches Leistungsprofil gilt sie, welcher Zustand ist gefordert, wer setzt ihn um und woran wird seine Erfüllung geprüft?
