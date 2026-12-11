@@ -1,0 +1,1055 @@
+# Weiterentwicklung des Skills servicebrief-v2
+
+## 1. Grundsätzliche Festlegung
+
+Ich bestätige deine Vorschläge zu F7 bis F11 grundsätzlich mit den nachfolgenden Konkretisierungen.
+
+Zusätzlich möchte ich die Zielarchitektur des neuen Skills vorgeben, damit die Weiterentwicklung auf einer einheitlichen und langfristig wartbaren Grundlage erfolgt.
+
+Das Modell der Servicesteckbriefe in Fassung 1.2 bleibt die führende methodische Grundlage. Die bereits getroffenen Entscheidungen zu F1 bis F6 behalten ihre Gültigkeit.
+
+Der bestehende Skill bleibt vollständig und unverändert als Archiv erhalten.
+
+Das Ziel ist keine vollständige Neuentwicklung, sondern eine gezielte Weiterentwicklung der bestehenden Methodik unter Beibehaltung der bisher erarbeiteten Qualität.
+
+# Teil A – Entscheidungen zu F7 bis F11
+
+## F7 – Verweisform über drei Dokumentarten
+
+Bestätigt.
+
+Verwende die drei vorgeschlagenen Verweisformen.
+
+| Dokumentart | Verweisform |
+|---|---|
+| Querschnittsstandard | Querschnittsstandard QS-02 Monitoring & Observability, Abschnitt 1.8 Alarmierung |
+| Dienststeckbrief | Steckbrief Azure Blob Storage (BLOB), Abschnitt 1.4 Netzzugang |
+| Familiensteckbrief im Übergang | Familie 13 Monitoring & Observability, Abschnitt 1.8 Alarmierung |
+
+Die Trennung zwischen einem stabilen technischen Anker und einer menschenlesbaren Bezeichnung bleibt erhalten.
+
+Für Verweise gelten folgende Grundsätze:
+
+- Die Dokument-ID beziehungsweise das Dienstkürzel ist der führende technische Anker.
+- Der Produktname dient der Verständlichkeit.
+- Die Abschnittsnummer und die Abschnittsüberschrift konkretisieren das Verweisziel.
+- Bei einem Verweis auf eine einzelne Vorgabe wird zusätzlich deren Kennung angegeben.
+- Eine Produktumbenennung darf nicht zum Verlust bestehender Verweise führen.
+- Eine Kennung muss dem referenzierten Dokument angehören oder über die Kennungsumsetzung nachvollziehbar auflösbar sein.
+- Bestehende Familienverweise bleiben während der Übergangsphase gültig.
+
+Unterscheide bei der Verweisprüfung zwischen unterschiedlichen Befunden.
+
+| Sachverhalt | Bewertung |
+|---|---|
+| Dokument und Verweisziel vorhanden | Formal gültiger Verweis |
+| Dokument vorgesehen, aber noch nicht erstellt | Offene Abhängigkeit |
+| Dokument vorhanden, Abschnitt nicht vorhanden | Fehler |
+| Dokument vorhanden, Bezeichnung veraltet | Aktualisierungsbedarf |
+| Dokument-ID oder Kürzel unbekannt | Fehler |
+| Dokument abgelöst, Nachfolger nachvollziehbar | Migrationsbedingter Aktualisierungsbedarf |
+| Dokument abgelöst, Nachfolger nicht nachvollziehbar | Fehler |
+| Verweis formal korrekt, fachliche Aussage aber nicht abgedeckt | Fachlicher Fehler |
+
+Ein Verweis auf ein geplantes Dokument darf nicht als vollständig erfüllte Anforderung bewertet werden.
+
+Berücksichtige außerdem, dass sich bei der Überführung eines Dokuments dessen Abschnittsnummern und Abschnittsinhalte ändern können.
+
+Die Übernahme einer Dokument-ID oder einer Kennung bedeutet nicht automatisch, dass sämtliche bisherigen Abschnittsverweise weiterhin fachlich korrekt sind.
+
+Die eingehenden Verweise müssen deshalb bei jeder Überführung geprüft werden.
+
+## F8 – Behandlung bestehender Familienkürzel
+
+Bestätigt.
+
+Die bestehenden Familienkürzel lauten:
+
+STO, DBS, INT, KEY, NET, COM, KUB, REG, APP, HYB, DAT, AIS, MON, BAK, IAM und SEC.
+
+### Überführung ohne Aufteilung
+
+Wird ein Familiensteckbrief unmittelbar in einen Dienststeckbrief oder einen Querschnittsstandard überführt, bleiben das bisherige Kürzel und die bestehenden Kennungen erhalten.
+
+Das betrifft insbesondere:
+
+- KUB für Azure Kubernetes Service.
+- KEY für den entsprechenden Querschnittsstandard.
+- NET für den entsprechenden Querschnittsstandard.
+- MON für den entsprechenden Querschnittsstandard.
+- BAK für den entsprechenden Querschnittsstandard.
+- IAM für den entsprechenden Querschnittsstandard.
+- SEC für den entsprechenden Querschnittsstandard.
+
+Die Übernahme der Kennungen bedeutet nicht, dass die bestehenden Sollwerte ungeprüft übernommen werden.
+
+Entfallene Kennungen bleiben dauerhaft reserviert.
+
+### Überführung mit Aufteilung
+
+Wird ein Familiensteckbrief in mehrere Dienststeckbriefe aufgeteilt, erhalten alle neuen Dienststeckbriefe eigene Kürzel.
+
+Das bisherige Familienkürzel wird nach vollständiger Ablösung des Familiensteckbriefs dauerhaft stillgelegt.
+
+Während der Übergangsphase bleibt das Kürzel ausschließlich für den noch gültigen Familiensteckbrief reserviert.
+
+Sofern eine fachlich notwendige Fortschreibung des noch gültigen Familiensteckbriefs erforderlich ist, dürfen dort weiterhin neue Kennungen vergeben werden. Diese müssen anschließend ebenfalls Bestandteil der Kennungsumsetzung werden.
+
+Eine Wiederverwendung des Familienkürzels für einen neuen Dienststeckbrief ist ausgeschlossen.
+
+### Querschnittsstandards
+
+Das Kürzel QS ist ausschließlich für die Dokument-IDs der Querschnittsstandards reserviert.
+
+Es darf nicht als Kürzel für einzelne Anforderungen verwendet werden.
+
+Beispielsweise:
+
+- QS-02 identifiziert das Dokument.
+- MON-14 identifiziert eine einzelne Anforderung innerhalb dieses Dokuments.
+
+Die sechs neuen Querschnittsstandards erhalten eigene, dauerhaft eindeutige Anforderungskürzel.
+
+Prüfe bei deren Vergabe sowohl gegen aktive als auch gegen reservierte und stillgelegte Kürzel.
+
+Unterscheide folgende Zustände:
+
+| Status des Kürzels | Bedeutung |
+|---|---|
+| Aktiv | Wird für ein aktuelles Dokument verwendet |
+| Im Übergang | Wird noch für einen nicht vollständig abgelösten Familiensteckbrief verwendet |
+| Reserviert | Für ein geplantes Dokument vorgesehen |
+| Stillgelegt | Darf nicht erneut vergeben werden |
+| Systemreserviert | Für technische Identifikationszwecke wie QS vorgesehen |
+
+Die konkrete technische Abbildung dieser Zustände überlasse ich dir.
+
+## F9 – Gliederung der Querschnittsstandards und kurzen Sollkataloge
+
+### Querschnittsstandards
+
+Die Querschnittsstandards sollen grundsätzlich die etablierte Gliederung mit den Abschnitten 1 bis 6 und dem Anhang beibehalten.
+
+Das erleichtert die Überführung bestehender Dokumente und erhält die bisherige Leselogik.
+
+Die Abschnitte 2 und 4 sollen allerdings nicht pauschal als nicht anwendbar definiert werden.
+
+Auch ein Querschnittsstandard kann relevante Leistungsgrenzen, Abhängigkeiten, Wiederherstellungsanforderungen oder weitere fachliche Rahmenbedingungen enthalten.
+
+Entscheidend ist der tatsächliche Regelungsbedarf des Standards.
+
+Abschnitte werden nur dann als nicht anwendbar gekennzeichnet, wenn sie fachlich tatsächlich nicht relevant sind. Die Nichtanwendbarkeit ist kurz zu begründen.
+
+Abschnitt 7 ist für Querschnittsstandards kein Pflichtkapitel.
+
+Dennoch können Querschnittsstandards voneinander abhängig sein. Diese Abhängigkeiten müssen über die bestehende Abgrenzungs- und Verweislogik berücksichtigt und in die Querchecks einbezogen werden.
+
+### Kurze Sollkataloge
+
+Auch bei kurzen Sollkatalogen soll möglichst dieselbe Grundstruktur verwendet werden.
+
+Ich möchte keine zusätzliche Dokumentstruktur schaffen, wenn dies nicht erforderlich ist.
+
+Insbesondere bei Network Security Groups und Route Tables können Zuständigkeiten, Änderungsverfahren, Protokollierung, offene Entscheidungen und technische Abhängigkeiten relevant sein.
+
+Deshalb sollen die Abschnitte 2 bis 6 nicht pauschal als nicht anwendbar behandelt werden.
+
+Verwende folgende Systematik als vorläufigen Vorschlag:
+
+| Abschnitt | Anforderung |
+|---|---|
+| Kopfdaten | Pflicht |
+| Geltungsbereich und Lesehilfe | Pflicht |
+| 1 – Sollkatalog | Pflicht |
+| 2 – Servicelevel und Wiederherstellung | Anwendungsbezogen |
+| 3 – Zuständigkeiten und Beiträge | Pflicht |
+| 4 – Weitere Informationen gemäß Modell 1.2 | Anwendungsbezogen |
+| 5 – Offene Produktfestlegungen | Pflicht |
+| 6 – Verfahrensbezogene Vorgaben | Anwendungsbezogen |
+| 7 – Querschnittsanforderungen | Pflicht |
+| Anhang – Technische Umsetzungsorte | Pflicht |
+
+Die exakten Kapitelüberschriften ergeben sich aus dem Modell 1.2.
+
+Anwendungsbezogene Abschnitte dürfen begründet als nicht anwendbar gekennzeichnet werden.
+
+Der Unterschied zwischen einem vollständigen Steckbrief und einem kurzen Sollkatalog soll primär im Umfang der erforderlichen Inhalte liegen, nicht in einer grundsätzlich anderen Dokumentstruktur.
+
+Auch kurze Sollkataloge müssen in sich schlüssig sein.
+
+Halte die endgültige Festlegung weiterhin als offene Entscheidung von IT-CT fest.
+
+## F10 – Kennungsumsetzung
+
+Bestätigt.
+
+Die maschinenlesbare Datei `Kennungsumsetzung.json` ist die führende Quelle für die Überführung bestehender Kennungen.
+
+Die Ablage erfolgt neben dem Dienstregister.
+
+Die menschenlesbaren Umsetzungstabellen werden automatisiert aus dieser Datei erzeugt. Eine manuelle Doppelpflege ist ausgeschlossen.
+
+Die Kennungsumsetzung muss folgende Fälle abbilden können:
+
+| Fall | Bedeutung |
+|---|---|
+| Unverändert übernommen | Die bisherige Kennung bleibt bestehen |
+| Übernommen | Die Vorgabe erhält eine neue Kennung |
+| Aufgeteilt | Mehrere Vorgaben übernehmen gemeinsam den bisherigen Inhalt |
+| Zusammengeführt | Mehrere bisherige Vorgaben werden durch eine neue Vorgabe abgedeckt |
+| In Querschnittsstandard überführt | Die Vorgabe wird auf übergeordneter Ebene geregelt |
+| Anderweitig abgedeckt | Eine bereits vorhandene Vorgabe deckt den bisherigen Inhalt vollständig ab |
+| Begründet entfallen | Die Vorgabe ist nach fachlicher Entscheidung nicht mehr erforderlich |
+| Offen | Die Überführung ist noch nicht abgeschlossen |
+
+Bei jeder Zuordnung muss nachvollziehbar sein:
+
+- Welche bisherige Kennung betroffen ist.
+- Welche neuen Kennungen den bisherigen Inhalt abdecken.
+- In welchen Dokumenten die neuen Vorgaben stehen.
+- Ob der bisherige Inhalt vollständig übernommen wurde.
+- Ob eine fachliche Änderung vorgenommen wurde.
+- Ob eine Entscheidung noch aussteht.
+
+Die Kennungsumsetzung muss sowohl eine 1:1- als auch eine 1:n- und n:1-Zuordnung unterstützen.
+
+Berücksichtige außerdem, dass auch ein Nachfolgedokument zu einem späteren Zeitpunkt erneut aufgeteilt oder abgelöst werden kann.
+
+Die bisherige Kennung muss auch dann noch bis zu den aktuell gültigen Vorgaben auflösbar sein.
+
+Prüfe automatisiert auf fehlende Zielkennungen, widersprüchliche Zuordnungen und zyklische Verweisketten.
+
+Identitätserhaltende Zuordnungen sind dabei nicht als fehlerhafte Zyklen zu behandeln.
+
+Eine als entfallen gekennzeichnete Anforderung benötigt eine nachvollziehbare Begründung und die erforderliche fachliche Entscheidung.
+
+Sie darf nicht allein aufgrund einer Bewertung des Skills aus dem Anforderungskatalog entfernt werden.
+
+Die generierten Umsetzungstabellen müssen auch nach der Archivierung des ursprünglichen Familiensteckbriefs für einen Leser auffindbar bleiben.
+
+## F11 – Migrationsstatus und Ablösung von Familiensteckbriefen
+
+Bestätigt.
+
+Die Trennung zwischen automatisch ermittelten Zuständen und fachlich gesetzten Zuständen ist zwingend beizubehalten.
+
+| Statusdimension | Ermittlung |
+|---|---|
+| Vorhandensein | Automatisch aus dem Dateibestand |
+| Bearbeitungsstand | Automatisch aus den vorgesehenen Prüfungen |
+| Fachliche Gültigkeit | Ausschließlich durch autorisierte fachliche Entscheidung |
+| Migrationsstatus | Ausschließlich durch autorisierte fachliche Entscheidung |
+
+Der Skill darf Empfehlungen zur Ablösung eines Dokuments aussprechen, aber keine Ablösung eigenständig vollziehen.
+
+Eine vollständig ausgefüllte Kennungsumsetzung ist noch kein hinreichender Nachweis für eine verlustfreie Überführung.
+
+Vor der Empfehlung zur vollständigen Ablösung eines Familiensteckbriefs müssen mindestens folgende Kriterien betrachtet werden:
+
+1. Sämtliche bisherigen Kennungen sind nachvollziehbar behandelt.
+2. Alle erforderlichen Nachfolgedokumente sind vorhanden.
+3. Die referenzierten Zielkennungen existieren tatsächlich.
+4. Die bisherigen Anforderungen sind inhaltlich vollständig abgedeckt oder fachlich begründet entfallen.
+5. Die bisherigen Zuständigkeiten und Betriebsanforderungen sind berücksichtigt.
+6. Nicht kennungsgebundene Inhalte wurden ebenfalls bewertet.
+7. Eingehende und ausgehende Verweise wurden geprüft.
+8. Die relevanten Querschnittsanforderungen sind berücksichtigt.
+9. Anforderungen an gemeinsam genutzte Ressourcen sind widerspruchsfrei.
+10. Die Zuordnung zu den Cloud Controls und Richtlinien bleibt nachvollziehbar.
+11. Es bestehen keine offenen migrationsrelevanten Sachverhalte, die einer Ablösung entgegenstehen.
+12. Der neue Geltungsbereich ist eindeutig abgegrenzt.
+
+Unterscheide zwischen:
+
+- Mechanisch vollständig zugeordnet.
+- Fachlich auf Vollständigkeit geprüft.
+- Zur Ablösung vorgeschlagen.
+- Zur Ablösung freigegeben.
+- Tatsächlich abgelöst.
+
+Während einer schrittweisen Überführung muss nachvollziehbar bleiben, welche Teile des bisherigen Familiensteckbriefs weiterhin gelten und welche bereits durch neue Dokumente abgelöst wurden.
+
+Es darf weder eine Regelungslücke noch eine widersprüchliche parallele Gültigkeit entstehen.
+
+Bis zu einer ausdrücklichen fachlichen Entscheidung gilt der bisherige Geltungsbereich unverändert weiter.
+
+# Teil B – Zielarchitektur des Skills
+
+## 2. Architekturprinzipien
+
+Der neue Skill soll aus fünf logisch getrennten Ebenen bestehen.
+
+| Ebene | Aufgabe |
+|---|---|
+| Orchestrierung | Aufträge erkennen und Arbeitsabläufe steuern |
+| Methodik | Fachliche und methodische Regeln bereitstellen |
+| Arbeitsdaten | Veränderliche Informationen zum Servicekatalog verwalten |
+| Automatisierung | Eindeutig prüfbare Sachverhalte automatisieren |
+| Qualitätssicherung | Funktionalität und Qualität des Skills nachweisen |
+
+Die bestehende Architektur soll grundsätzlich erhalten bleiben.
+
+Die Weiterentwicklung darf nicht dazu führen, dass dieselbe Regel an mehreren Stellen innerhalb des Skills gepflegt werden muss.
+
+## 3. Vorgesehene Verzeichnisstruktur
+
+Die folgende Struktur dient als Zielarchitektur.
+
+```text
+servicebrief-v2/
+│
+├── SKILL.md
+│
+├── referenz/
+│   ├── modell.md
+│   ├── dienstregister.md
+│   ├── gliederung.md
+│   ├── zuschnitt.md
+│   ├── verweise.md
+│   ├── querschnitt.md
+│   ├── kennungen.md
+│   ├── erheben.md
+│   ├── erstellen.md
+│   ├── fortschreiben.md
+│   ├── pruefen.md
+│   ├── harmonisieren.md
+│   ├── ueberfuehren.md
+│   └── confluence.md
+│
+├── scripts/
+│   ├── steckbrief-pruefen.mjs
+│   ├── verweise-sammeln.mjs
+│   ├── stand-berichten.mjs
+│   ├── dienstregister-pruefen.mjs
+│   ├── kennungsumsetzung-pruefen.mjs
+│   ├── kennungsumsetzung-erzeugen.mjs
+│   └── lib/
+│       └── Gemeinsame Skriptfunktionen
+│
+└── tests/
+    ├── fixtures/
+    │   ├── familiensteckbriefe/
+    │   ├── dienststeckbriefe/
+    │   ├── querschnittsstandards/
+    │   ├── kurze-sollkataloge/
+    │   └── gemischter-bestand/
+    ├── Einzeltests
+    ├── Integrationstests
+    └── Testläufer
+```
+
+Die Struktur gibt die fachlichen Verantwortlichkeiten der einzelnen Bestandteile vor.
+
+Die konkrete Aufteilung in Dateien und Skripte ist anzupassen, wenn die bestehende Implementierung eine einfachere oder wartbarere Lösung ermöglicht.
+
+Es ist nicht erforderlich, für jede Aufgabe ein separates Skript oder eine separate Referenzdatei zu erstellen, wenn sich die Aufgabe sinnvoll in einen bestehenden Bestandteil integrieren lässt.
+
+Abweichungen von der vorgeschlagenen Struktur sind kurz zu begründen.
+
+## 4. Verantwortlichkeiten der Referenzdateien
+
+| Datei | Führender Regelungsgegenstand |
+|---|---|
+| `modell.md` | Dokumentarten, Grundprinzipien und Beziehungen der Dokumentlandschaft |
+| `dienstregister.md` | Datenstruktur, Pflichtfelder, Statuswerte und Validierungsregeln des Dienstregisters |
+| `gliederung.md` | Aufbau, Kapitel, Tabellen, Kopfdaten und Dokumentationsregeln |
+| `zuschnitt.md` | Abgrenzung von Diensten, Funktionen, Leistungsprofilen und gemeinsam genutzten Ressourcen |
+| `verweise.md` | Verweisformen, Auflösung von Referenzen und Verweisprüfung |
+| `querschnitt.md` | Querschnittsstandards, Anwendbarkeit, Übernahme von Anforderungen und Konsistenzprüfung |
+| `kennungen.md` | Dokument-IDs, Anforderungskennungen, Reservierung und Kennungsumsetzung |
+| `erheben.md` | Erhebung, Nachweise, Datenquellen und Bewertung des Ist-Zustands |
+| `erstellen.md` | Methodik zur Erstellung neuer Dokumente |
+| `fortschreiben.md` | Methodik zur Änderung bestehender Dokumente |
+| `pruefen.md` | Formale und fachliche Einzelprüfung |
+| `harmonisieren.md` | Dokumentübergreifende Konsistenz und Querchecks |
+| `ueberfuehren.md` | Migration bestehender Familiensteckbriefe |
+| `confluence.md` | Darstellung, Seitenhierarchie und Confluence-Makros |
+
+Jede Referenzdatei soll genau einen klar abgegrenzten Regelungsgegenstand besitzen.
+
+Die bestehende Aufteilung darf verändert werden, wenn dadurch redundante Regeln vermieden werden.
+
+Die Referenz `modell.md` soll die für den Skill notwendigen methodischen Festlegungen enthalten oder eindeutig auf die führende Modellfassung verweisen.
+
+Sie darf keine zweite, unabhängig gepflegte und möglicherweise widersprüchliche Fassung des Modells 1.2 darstellen.
+
+## 5. Rolle der SKILL.md
+
+Die `SKILL.md` soll kompakt bleiben und primär als Orchestrierungsebene dienen.
+
+Sie enthält insbesondere:
+
+- Zweck und Geltungsbereich des Skills.
+- Abgrenzung zu anderen Skills.
+- Auslösebedingungen.
+- Grundsätzliche Dokumentarten.
+- Voraussetzungen und Arbeitsverzeichnisse.
+- Erkennung des gewünschten Arbeitsauftrags.
+- Zuordnung des Arbeitsauftrags zu den Referenzdateien.
+- Übergeordnete Arbeitsabläufe.
+- Verpflichtende Qualitätsprüfungen.
+- Abbruchbedingungen.
+- Grenzen der Entscheidungsbefugnis.
+- Erwartete Ergebnisdarstellung.
+
+Detaillierte Dokumentationsregeln, Kapitelvorgaben, Prüfkriterien und Verweisformen gehören in die jeweils führenden Referenzdateien.
+
+Vermeide, dass sämtliche Referenzdateien bei jedem Aufruf vollständig eingelesen werden müssen.
+
+Der Skill soll die für den jeweiligen Auftrag erforderlichen Referenzdateien gezielt laden.
+
+Übergreifende Pflichtregeln und notwendige Querchecks dürfen dadurch nicht übersprungen werden.
+
+## 6. Arbeitsverzeichnis
+
+Veränderliche Arbeitsdaten gehören nicht in die statischen Skill-Dateien.
+
+Nutze weiterhin das bestehende Arbeitsverzeichnis unter `$DZHYP_SERVICEBRIEF_ROOT`.
+
+Die folgende Struktur dient als logische Ergänzung des bestehenden Arbeitsverzeichnisses:
+
+```text
+$DZHYP_SERVICEBRIEF_ROOT/
+│
+├── Dienstregister.json
+├── Kennungsumsetzung.json
+├── Richtlinienzuordnung.md
+├── Verweisregister.md
+│
+├── latest/
+│   ├── Führende Modelldokumente
+│   ├── Gültige Familiensteckbriefe
+│   ├── Querschnittsstandards
+│   └── Dienststeckbriefe
+│
+├── Archiv/
+│   ├── Abgelöste Dokumentfassungen
+│   └── Abgelöste Familiensteckbriefe
+│
+└── Bestehende Erhebungen und Nachweise
+```
+
+Die tatsächlichen bestehenden Ablageorte sollen erhalten bleiben, sofern keine zwingende Anpassung erforderlich ist.
+
+Diese Darstellung ist keine Aufforderung, vorhandene Dokumente oder Verzeichnisse ungeprüft zu verschieben.
+
+Die bestehende Umgebungsvariable `$DZHYP_RICHTLINIEN_ROOT` und die dort abgelegten Richtlinien bleiben ebenfalls Bestandteil der Methodik.
+
+Fehlende Voraussetzungen oder erforderliche Quelldokumente dürfen nicht durch Annahmen ersetzt werden.
+
+## 7. Führende Informationsquellen
+
+Für jeden Informationsgegenstand ist genau eine führende Quelle festzulegen.
+
+| Information | Führende Quelle |
+|---|---|
+| Dokumentationsmodell | Abgestimmte Modellgrundlage |
+| Dienstliste und Dokumentzuordnung | Dienstregister.json |
+| Konkrete Sollwerte | Jeweils gültiger Dienststeckbrief oder Querschnittsstandard |
+| Kennungsmigration | Kennungsumsetzung.json |
+| Bankinterne Anforderungen | Führende Richtlinien und Cloud Controls |
+| Richtlinienzuordnung | Bestehende Richtlinienzuordnung |
+| Verweisbeziehungen | Verweise in den Dokumenten |
+| Verweisregister | Auswertung der dokumentierten Beziehungen und ergänzender offener Sachverhalte |
+| Technischer Ist-Zustand | Erhebungen und belastbare technische Nachweise |
+| Fachliche Gültigkeit | Dokumentierte autorisierte Entscheidung |
+| Technischer Prüfstatus | Aktuelles Prüfergebnis |
+
+Automatisch ableitbare Informationen sollen nicht zusätzlich manuell gepflegt werden.
+
+Insbesondere dürfen die vollständigen Sollwerte der Steckbriefe nicht zusätzlich im Dienstregister gepflegt werden.
+
+Prüfe beim bestehenden Verweisregister, welche Inhalte automatisch erzeugt werden können und welche Informationen bewusst manuell geführt werden müssen.
+
+Verhindere eine widersprüchliche parallele Pflege.
+
+# Teil C – Inhaltliche und methodische Weiterentwicklung
+
+## 8. Dokumentationsmodell und Zuschnitt
+
+Die bisherigen Servicefamilien bleiben als Ordnungsmerkmal und für die Migration erhalten.
+
+Die Servicefamilie ist jedoch zukünftig nicht mehr die maßgebliche Einheit für einen Steckbrief.
+
+Der Skill unterscheidet:
+
+1. Familiensteckbriefe im Übergang.
+2. Technische Dienststeckbriefe.
+3. Querschnittsstandards.
+
+Kurze Sollkataloge sind eine Ausprägung technischer Dienststeckbriefe und keine grundsätzlich neue fachliche Dokumentebene.
+
+Für den Zuschnitt gelten folgende Leitprinzipien:
+
+| Prinzip | Bedeutung |
+|---|---|
+| Tatsächliche Nutzung | Der abgestimmte Geltungsbereich und die belegbare Nutzung sind maßgeblich. |
+| Technische Eigenständigkeit | Eigenständige technische Dienste erhalten einen eigenen Steckbrief. |
+| Technische Abhängigkeit | Untergeordnete Funktionen werden grundsätzlich im übergeordneten Steckbrief berücksichtigt. |
+| Eigenständiger Regelungsbedarf | Wesentliche Unterschiede in Sollwerten und Betriebsanforderungen können einen separaten Steckbrief rechtfertigen. |
+| Leistungsprofile | Unterschiedliche Varianten eines Dienstes werden innerhalb des Steckbriefs abgegrenzt, sofern dies fachlich sinnvoll ist. |
+| Bestellbarkeit | Die organisatorische Bestellbarkeit ist kein Zuschnittskriterium. |
+| Vollständigkeit | Alle relevanten technischen und betrieblichen Anforderungen werden betrachtet. |
+| Eigenständigkeit | Jeder Steckbrief muss in sich schlüssig und eigenständig nutzbar sein. |
+| Kontrollierbarkeit | Sollvorgaben sind eindeutig zugeordnet und überprüfbar. |
+| Einheitlichkeit | Die Dokumente folgen einer gemeinsamen Grundstruktur. |
+| Führender Regelungsort | Gemeinsam geltende Definitionen besitzen einen fachlich führenden Ursprung. |
+| Verhältnismäßigkeit | Der Dokumentationsumfang ergibt sich aus dem tatsächlichen Regelungsbedarf. |
+
+Das Modell 1.2 ist für den konkreten Zuschnitt maßgeblich.
+
+Bereits getroffene Festlegungen, beispielsweise zur gemeinsamen Behandlung von AKS und Node Pools, sind nicht durch frühere Vorschläge zu ersetzen.
+
+Die tatsächliche Dokumentlandschaft ist aus dem Dienstregister zu ermitteln und nicht im Skill fest zu hinterlegen.
+
+## 9. Entfernung überholter Annahmen
+
+Prüfe sämtliche Skill-Dateien auf Annahmen, die aus der bisherigen Systematik stammen.
+
+| Bisherige Festlegung | Zukünftige Festlegung |
+|---|---|
+| Ein Steckbrief je Servicefamilie | Ein Steckbrief je festgelegtem Regelungsgegenstand |
+| Fest vorgegebene Anzahl von 16 Steckbriefen | Dynamisches Dokumentinventar |
+| Auflösung ausschließlich über Familiennamen und Familiennummer | Auflösung über Dokumentart, Dienstname, Kürzel und Register |
+| Ausschließlich dreistellige Familienkürzel | Variable eindeutige Kürzel gemäß F6 |
+| 70 bis 115 Kennungen | Anzahl entsprechend dem Regelungsbedarf |
+| 90 bis 125 KB Dokumentgröße | Keine fachliche Zielvorgabe zur Dateigröße |
+| Erstellung grundsätzlich in fünf bis neun Teilen | Bedarfsgerechte abschnittsweise Erstellung |
+| Statusbericht ausschließlich über 16 Familien | Statusbericht über Dokumente, Familien und Migration |
+| Statische Verweismatrix | Dynamische Verweisprüfung über alle Dokumentarten |
+| Wiederholte allgemeine Vorgaben werden grundsätzlich entfernt | Notwendige dienstspezifische Wiederholungen sind zulässig |
+
+Technisch sinnvolle Schutzmechanismen bleiben bestehen.
+
+Insbesondere sollen bestehende Regeln zur abschnittsweisen Erstellung großer Dateien, zur Vermeidung unvollständiger Tabellen und zur abschließenden Prüfung weiterhin angewendet werden.
+
+Entfallen sollen lediglich die starren Zielgrößen und nicht die daraus entstandenen Qualitätsmechanismen.
+
+## 10. Arbeitsabläufe des Skills
+
+Der Skill soll die folgenden Arbeitsaufträge unterstützen.
+
+| Arbeitsauftrag | Zweck |
+|---|---|
+| Zuschnitt prüfen | Einen Gegenstand dem richtigen Dokumenttyp und Regelungsumfang zuordnen |
+| Erheben | Den technischen Ist-Zustand belastbar ermitteln |
+| Erstellen | Einen Dienststeckbrief oder Querschnittsstandard neu erstellen |
+| Fortschreiben | Ein bestehendes Dokument kontrolliert ändern |
+| Prüfen | Ein Dokument formal und fachlich bewerten |
+| Harmonisieren | Mehrere Dokumente auf Konsistenz und Abhängigkeiten prüfen |
+| Überführen | Bestehende Familiensteckbriefe verlustfrei migrieren |
+| Stand berichten | Den Gesamtstand des Katalogs und der Migration darstellen |
+
+Die bisherigen Arbeitsabläufe sollen übernommen und nur dort erweitert werden, wo die neue Systematik dies erfordert.
+
+Bei jeder Erstellung oder Fortschreibung ist zu ermitteln, welche weiteren Dokumente durch die Änderung betroffen sein können.
+
+Beispiele:
+
+- Änderung eines Querschnittsstandards.
+- Änderung einer gemeinsam genutzten Ressourcenkonfiguration.
+- Änderung einer zentralen Plattformleistung.
+- Änderung einer technischen Abhängigkeit.
+- Änderung eines Leistungsprofils.
+- Änderung einer Zuständigkeit.
+- Änderung einer Kennung oder eines Verweisziels.
+
+Betroffene Dokumente sind zu identifizieren und in den Querchecks zu berücksichtigen.
+
+Der Skill darf daraus nicht automatisch fachlich unzulässige Änderungen an anderen Dokumenten ableiten.
+
+## 11. Eigenständigkeit der Steckbriefe
+
+Die innere Schlüssigkeit und eigenständige Nutzbarkeit eines Steckbriefs sind zentrale Qualitätskriterien.
+
+Ein Steckbrief soll dem Leser ermöglichen, den Dienst sicher zu konfigurieren, zu nutzen und zu betreiben.
+
+Dazu muss nachvollziehbar sein:
+
+- Was der Dienst leistet.
+- Welche Nutzung und Leistungsprofile vorgesehen sind.
+- Welche Komponenten enthalten sind.
+- Welche Konfigurationen erforderlich sind.
+- Welche Sicherheitsanforderungen gelten.
+- Welche Betriebsanforderungen gelten.
+- Welche zentralen Plattformleistungen genutzt werden.
+- Welche Aufgaben beim Workload-Team verbleiben.
+- Welche Abhängigkeiten und Leistungsgrenzen bestehen.
+- Welche offenen Entscheidungen noch vorliegen.
+
+Ein Leser soll nicht sämtliche Querschnittsstandards lesen müssen, um die für seinen Dienst erforderlichen Konfigurationsvorgaben zu verstehen.
+
+Notwendige Wiederholungen sind deshalb ausdrücklich zulässig.
+
+Wiederholungen müssen jedoch inhaltlich konsistent sein und einen eindeutig identifizierbaren führenden Regelungsort besitzen.
+
+Die Prüfung der Eigenständigkeit darf sich nicht auf das Vorhandensein bestimmter Kapitel beschränken.
+
+Sie ist eine fachliche Qualitätsprüfung.
+
+## 12. Querschnittsstandards
+
+Die zwölf Querschnittsstandards gemäß Modell 1.2 bilden eine eigenständige Dokumentebene.
+
+Unterscheide konsequent zwischen:
+
+1. Der allgemeinen Querschnittsvorgabe.
+2. Dem technischen Dienst, der eine Querschnittsleistung erbringt.
+3. Der dienstspezifischen Ausprägung der Querschnittsvorgabe.
+
+Beispielsweise ist die allgemeine Vorgabe zur Überwachung nicht mit dem technischen Dienst Azure Monitor gleichzusetzen.
+
+Der Steckbrief eines konsumierenden Dienstes beschreibt, welche konkreten Einstellungen erforderlich sind und wie die zentrale Überwachungsleistung genutzt wird.
+
+Abschnitt 7 des Dienststeckbriefs dokumentiert die Behandlung aller zwölf Querschnittsstandards.
+
+Die fachlich erforderlichen Konfigurationsvorgaben stehen weiterhin in den jeweils passenden Abschnitten des Steckbriefs.
+
+Abschnitt 7 soll diese Anforderungen nachvollziehbar zuordnen und nicht unnötig einen zweiten Sollkatalog erzeugen.
+
+Die Kennzeichnung eines Querschnittsstandards als nicht anwendbar ist fachlich zu begründen.
+
+Eine fehlende technische Umsetzung bedeutet nicht automatisch, dass der zugehörige Querschnittsstandard nicht anwendbar ist.
+
+Änderungen an einem Querschnittsstandard müssen eine Auswirkungsanalyse auf die betroffenen Dienststeckbriefe ermöglichen.
+
+## 13. Gemeinsam genutzte Ressourcen
+
+Bei der Weiterentwicklung der Querchecks möchte ich vermeiden, dass ein zweiter vollständiger technischer Sollkatalog in maschinenlesbarer Form aufgebaut wird.
+
+Die Steckbriefe bleiben die führende Quelle für die konkreten Sollwerte.
+
+Für die mechanische Prüfung gemeinsam genutzter Ressourcen kannst du untersuchen, ob eine eindeutige technische Identifikation besonders relevanter Einstellungen möglich ist.
+
+Beispielsweise über:
+
+- Azure Resource Provider.
+- Ressourcentyp.
+- Konfigurationsebene.
+- Technischen Eigenschaftsnamen.
+- Leistungsprofil.
+- Geltungsbereich.
+
+Die mechanische Identifikation soll nur dort eingeführt werden, wo sie einen konkreten Mehrwert liefert.
+
+Ich möchte insbesondere nicht:
+
+- Sämtliche Sollwerte doppelt pflegen.
+- Eine eigene Policy Engine entwickeln.
+- Sämtliche fachlichen Bewertungen in reguläre Ausdrücke überführen.
+- Eine vermeintliche Sicherheit durch rein syntaktische Übereinstimmungen erzeugen.
+- Technisch unterschiedliche Geltungsbereiche fälschlich als Widerspruch bewerten.
+
+Unterscheide bei gemeinsam genutzten Ressourcen mindestens zwischen:
+
+| Bewertung | Bedeutung |
+|---|---|
+| Identisch | Beide Anforderungen verlangen dieselbe Einstellung. |
+| Vereinbar | Unterschiedliche Anforderungen können gleichzeitig erfüllt werden. |
+| Widersprüchlich | Die Anforderungen können im selben Geltungsbereich nicht gleichzeitig erfüllt werden. |
+| Unterschiedlicher Geltungsbereich | Es liegt aufgrund technischer oder fachlicher Abgrenzung kein unmittelbarer Konflikt vor. |
+| Nicht eindeutig bewertbar | Eine fachliche Prüfung ist erforderlich. |
+
+Wo ein mechanischer Vergleich nicht zuverlässig möglich ist, soll ein konkreter fachlicher Quercheck durchgeführt werden.
+
+Untersuche zunächst anhand der Storage-Account-Einstellungen, welche Prüfmechanismen tatsächlich sinnvoll und wartbar sind.
+
+# Teil D – Prüfarchitektur
+
+## 14. Mehrstufiges Qualitätsmodell
+
+Der Skill soll die Prüfungen in klar voneinander abgegrenzte Ebenen unterteilen.
+
+| Prüfebene | Gegenstand |
+|---|---|
+| 1. Strukturprüfung | Kapitel, Tabellen, Kopfdaten, Kennungen und Schreibregeln |
+| 2. Referenzprüfung | Dokumente, Abschnitte, Kennungen und Verweisauflösung |
+| 3. Fachprüfung | Technische Richtigkeit und Vollständigkeit |
+| 4. Governance-Prüfung | Richtlinien, Cloud Controls, Schutzprofil und Verantwortlichkeiten |
+| 5. Querschnittsprüfung | Querschnittsstandards, Abhängigkeiten und gemeinsame Ressourcen |
+| 6. Eigenständigkeitsprüfung | Innere Schlüssigkeit und Nutzbarkeit |
+| 7. Migrationsprüfung | Vollständigkeit und Nachvollziehbarkeit der Überführung |
+
+Die bestehenden Prüfungen bleiben erhalten und werden diesen Ebenen zugeordnet.
+
+Der Skill darf einen mechanisch fehlerfreien Steckbrief nicht automatisch als fachlich vollständig oder freigegeben bewerten.
+
+## 15. Trennung mechanischer und fachlicher Prüfungen
+
+Automatisiere alles, was eindeutig und reproduzierbar geprüft werden kann.
+
+Komplexe technische, semantische oder organisatorische Sachverhalte bleiben Bestandteil der KI-gestützten Fachprüfung.
+
+| Prüfung | Mechanische Prüfung | Fachprüfung |
+|---|---|---|
+| Kapitelstruktur | Ja | Bei begründeter Nichtanwendbarkeit |
+| Tabellenstruktur | Ja | Inhaltliche Bewertung |
+| Kennungen | Ja | Bedeutung der Vorgaben |
+| Verweisziele | Ja | Fachliche Richtigkeit des Verweises |
+| Kennungsmigration | Ja | Verlustfreie inhaltliche Überführung |
+| Vollständigkeit Abschnitt 7 | Ja | Fachliche Anwendbarkeit und Umsetzung |
+| Gemeinsame Ressourcen | Soweit eindeutig möglich | Ja |
+| Technische Abhängigkeiten | Soweit eindeutig möglich | Ja |
+| Zuständigkeiten | Zulässige Rollen und formale Zuordnung | Inhaltliche Konsistenz |
+| Cloud Controls | Vorhandensein und Referenzierbarkeit | Vollständigkeit und Angemessenheit |
+| Richtlinien | Vorhandensein und Referenzierbarkeit | Inhaltliche Umsetzung |
+| Sollwerte | Formale Anforderungen | Technische Richtigkeit |
+| Bestandsabgleich | Nachweisstruktur | Aussagekraft der Nachweise |
+| Eigenständigkeit | Formale Mindestanforderungen | Ja |
+| Reduktion auf das Wesentliche | Nein | Ja |
+
+Der Skill soll für die nicht mechanisch prüfbaren Sachverhalte konkrete fachliche Prüfaufträge enthalten.
+
+Ein fachlicher Prüfauftrag darf nicht als erfolgreich durchgeführt dargestellt werden, wenn die dazu erforderlichen Informationen oder Nachweise nicht vorliegen.
+
+## 16. Verbindliche Querchecks
+
+Die bestehenden Querchecks sind vollständig zu erhalten und auf die neue Dokumentlandschaft zu übertragen.
+
+Mindestens folgende Beziehungen sind zu berücksichtigen:
+
+| Nr. | Quercheck |
+|---|---|
+| QC-01 | Konsistenz zwischen Sollkatalog und Betriebsmodell |
+| QC-02 | Konsistenz zwischen Sollkatalog und Wiederherstellungsanforderungen |
+| QC-03 | Konsistenz zwischen Sollkatalog und Bestandsabgleich |
+| QC-04 | Konsistenz zwischen Sollkatalog und technischen Umsetzungsorten |
+| QC-05 | Konsistenz zwischen Querschnittsstandard und Dienststeckbrief |
+| QC-06 | Konsistenz zwischen mehreren Querschnittsstandards |
+| QC-07 | Konsistenz gemeinsam genutzter Ressourcen |
+| QC-08 | Konsistenz technischer Abhängigkeiten |
+| QC-09 | Konsistenz der Zuständigkeiten |
+| QC-10 | Konsistenz mit Cloud Controls |
+| QC-11 | Konsistenz mit bankinternen Richtlinien |
+| QC-12 | Konsistenz zwischen Leistungsprofilen und ihren Sollwerten |
+| QC-13 | Konsistenz zwischen Schutzprofil und technischen Leistungsgrenzen |
+| QC-14 | Vollständigkeit der eingehenden und ausgehenden Verweise |
+| QC-15 | Eigenständigkeit und innere Schlüssigkeit |
+| QC-16 | Verlustfreie Überführung bestehender Anforderungen |
+| QC-17 | Vollständigkeit des Dokumentinventars gegenüber dem abgestimmten Geltungsbereich |
+| QC-18 | Konsistenz zwischen Sollwerten und den erwarteten Kontrollnachweisen |
+
+Diese Liste beschreibt die Mindestabdeckung.
+
+Gleiche sie mit den vorhandenen Prüfungen ab und übernimm weitere bereits etablierte Qualitätsregeln.
+
+Ersetze bestehende differenzierte Prüfregeln nicht durch eine vereinfachte Checkliste.
+
+Die Nummerierung dient zunächst der Systematisierung der Prüfbereiche. Sie muss nicht als zusätzliche Kennungssystematik in den veröffentlichten Steckbriefen erscheinen.
+
+## 17. Status- und Ergebnisdarstellung
+
+Die Statusberichte sollen weiterhin kompakt und aussagekräftig sein.
+
+Unterscheide mindestens folgende Dimensionen:
+
+- Dokument vorhanden.
+- Mechanischer Prüfstatus.
+- Fachlicher Prüfstatus.
+- Offene fachliche Entscheidungen.
+- Offene Abhängigkeiten.
+- Offene Querchecks.
+- Migrationsstatus.
+- Fachliche Gültigkeit.
+
+Eine erfolgreiche Prüfung darf nicht mit einer Produktfreigabe gleichgesetzt werden.
+
+Der Statusbericht soll sowohl je Dokument als auch aggregiert nach Servicefamilien und Querschnittsstandards verfügbar sein.
+
+Übernimm nach Möglichkeit die bestehenden Berichtskonzepte und erweitere diese gezielt.
+
+Die bestehenden Berichte dürfen nicht durch eine unnötig umfangreiche Berichtssystematik ersetzt werden.
+
+## 18. Testarchitektur
+
+Verwende kleine künstliche Testdokumente.
+
+Je Dokumentart ist mindestens ein gültiges Referenzmuster erforderlich.
+
+Ergänze gezielte Negativtests und Integrationstests.
+
+Insbesondere sind folgende Szenarien abzudecken:
+
+- Bestehende Familiensteckbriefe mit bisherigen Kennungen und Verweisen.
+- Neue Dienststeckbriefe mit variablen Kürzeln.
+- Querschnittsstandards mit getrennten Dokument- und Anforderungskennungen.
+- Kurze Sollkataloge.
+- Gemischter Dokumentbestand.
+- Unbekannte Dokumenttypen.
+- Unbekannte und doppelte Kürzel.
+- Fehlende oder fehlerhafte Verweisziele.
+- Verweise auf geplante Dokumente.
+- Verweise auf abgelöste Dokumente.
+- Fehlende Querschnittsstandards.
+- Fehlende oder fehlerhafte Einträge in Abschnitt 7.
+- 1:1-, 1:n- und n:1-Kennungsmigration.
+- Mehrstufige Kennungsumsetzung.
+- Zyklische oder widersprüchliche Zuordnungen.
+- Reservierte und stillgelegte Kürzel.
+- Teilweise abgeschlossene Migration.
+- Fehlende oder ungültige Registerdaten.
+- Fehlerhafte Statusberichterstattung.
+
+Die bestehenden Prüfungen sind als Regressionstests zu berücksichtigen.
+
+Die vorhandenen echten Steckbriefe können ergänzend für einen lesenden Kompatibilitäts- und Regressionstest verwendet werden.
+
+Sie dürfen dabei nicht verändert werden.
+
+# Teil E – Erhaltung der bisherigen Qualität
+
+## 19. Unverändert zu übernehmende Grundsätze
+
+Die bisherigen Qualitätsregeln sind ausdrücklich beizubehalten.
+
+Das betrifft insbesondere:
+
+- Belegpflicht.
+- Trennung von Soll- und Ist-Zustand.
+- Trennung von Konfiguration und nachgewiesener Wirksamkeit.
+- Schutzprofil und Schutzbeiträge.
+- Zuständigkeitsmodell.
+- Abgrenzung zwischen IT-CT, Workload-Team, SO-SEC und Microsoft.
+- Cloud-Control-Zuordnung.
+- Richtlinienzuordnung.
+- Technische Umsetzungsorte.
+- Versionsführung und Archivierung.
+- Umgang mit offenen Produktfestlegungen.
+- Einheitliche Sprach- und Schreibregeln.
+- Confluence-Makros.
+- Verwendung offizieller Produkt- und Eigenschaftsnamen.
+- Vermeidung unbelegter Aussagen.
+- Keine eigenständigen Risikoakzeptanzen.
+- Keine eigenständigen Produktfreigaben.
+- Keine eigenständigen Architekturentscheidungen.
+- Keine Veränderungen an Terraform-Repositories.
+- Abgrenzung zu anderen vorhandenen Skills.
+
+Prüfe außerdem, welche weiteren Qualitätsregeln aus den bisherigen Arbeitsdurchgängen im bestehenden Skill enthalten sind.
+
+Diese dürfen nicht verloren gehen, nur weil sie in diesem Auftrag nicht einzeln aufgeführt wurden.
+
+## 20. Erhebung und Nachweisführung
+
+Die bisherige Erhebungsmethodik bleibt erhalten.
+
+Insbesondere gilt:
+
+- Terraform-Code belegt den deklarierten Zustand und nicht automatisch den wirksamen Ist-Zustand.
+- Eine vorhandene Azure Policy belegt nicht automatisch ihre wirksame Durchsetzung.
+- Eine konfigurierte Sicherheitsfunktion belegt nicht automatisch ihre Wirksamkeit.
+- Fehlende Daten in einer Abfrage sind nicht automatisch ein negativer Befund.
+- Nicht belegbare Sachverhalte werden als solche gekennzeichnet.
+- Die Aktualität und Herkunft der Erhebungen bleiben nachvollziehbar.
+- Gemeinsam genutzte Ressourcen werden konsistent bewertet.
+
+Berücksichtige bei Bedarf die unterschiedlichen Konfigurationsebenen eines Dienstes, Unterressourcen, API-Versionen, Data-Plane-Konfigurationen und alternative geeignete Nachweise.
+
+Die bestehende Methodik zur Erhebung, Aktualität und Bewertung von Nachweisen darf nicht unbeabsichtigt abgeschwächt werden.
+
+## 21. Confluence-Struktur
+
+Passe die bestehende Confluence-Referenz an die neue Dokumentlandschaft an.
+
+Berücksichtige insbesondere:
+
+- Querschnittsstandards als eigenständige Dokumentebene.
+- Technische Dienststeckbriefe.
+- Servicefamilien als Ordnungsmerkmal.
+- Bestehende Familiensteckbriefe während der Übergangsphase.
+- Archivierte Dokumente.
+- Auffindbarkeit der Kennungsumsetzungstabellen.
+- Stabile Verweisziele.
+- Bestehende Makros und Darstellungsregeln.
+
+Die konkrete Confluence-Hierarchie soll aus dem Modell 1.2 und der abgestimmten Katalogstruktur abgeleitet werden.
+
+Technische Darstellungsentscheidungen kannst du selbst treffen.
+
+Änderungen an bereits veröffentlichten Confluence-Seiten sind nicht Bestandteil dieses Auftrags.
+
+# Teil F – Umsetzung und Entscheidungsbefugnis
+
+## 22. Was vorgegeben ist
+
+Folgende Punkte gelten als Architekturvorgaben für die Entwicklung:
+
+- Eigenständiger Skill `servicebrief-v2`.
+- Unveränderte Archivierung des bisherigen Skills.
+- Modell 1.2 als führende methodische Grundlage.
+- Unterstützung der drei Dokumentarten.
+- Gemeinsame Dokumentationsgrundstruktur.
+- Dynamisches Dienstregister im JSON-Format.
+- Separate Kennungsumsetzung im JSON-Format.
+- Stabile Kennungen.
+- Trennung von Methodik, Arbeitsdaten und Automatisierung.
+- Kompakte SKILL.md.
+- Erhaltung der bestehenden Querchecks.
+- Vollständige fachliche und formale Prüfung.
+- Eigenständigkeit der Steckbriefe.
+- Keine manuelle Doppelpflege automatisch ableitbarer Informationen.
+- Keine zusätzlichen externen Laufzeitabhängigkeiten.
+- Keine automatische fachliche Freigabe oder Ablösung von Dokumenten.
+
+## 23. Was du eigenständig entscheiden kannst
+
+Die konkrete technische Implementierung überlasse ich dir.
+
+Das betrifft insbesondere:
+
+- Interne JSON-Datenstrukturen.
+- Aufbau der Parser.
+- Reguläre Ausdrücke.
+- Wiederverwendung gemeinsamer Skriptfunktionen.
+- Aufteilung oder Zusammenführung technischer Hilfsfunktionen.
+- Fehlerbehandlung.
+- Aufbau der maschinenlesbaren Prüfergebnisse.
+- Testläufer.
+- Aufbau der Test-Fixtures.
+- Technische Validierung des Dienstregisters.
+- Erzeugung menschenlesbarer Umsetzungstabellen.
+- Effiziente Auflösung der Verweise.
+- Optimierung der Referenzdateien zur Vermeidung redundanter Regeln.
+
+Die vorgeschlagene Verzeichnisstruktur ist eine Zielarchitektur und keine Verpflichtung, unnötig viele Dateien zu erzeugen.
+
+Nutze deine Kenntnis des bestehenden Skills, um die einfachste geeignete Implementierung zu finden.
+
+Wesentliche Abweichungen sind nachvollziehbar zu dokumentieren.
+
+## 24. Wann eine Rückfrage erforderlich ist
+
+Eine Rückfrage ist insbesondere dann erforderlich, wenn eine Entscheidung Auswirkungen hat auf:
+
+- Die fachliche Verbindlichkeit eines Dokuments.
+- Den Geltungsbereich einer Anforderung.
+- Den Zuschnitt eines Dienststeckbriefs.
+- Die verbindliche Dokumentationsstruktur.
+- Zuständigkeiten.
+- Bestehende Sollwerte.
+- Schutzanforderungen.
+- Risikoakzeptanzen.
+- Produktfreigaben.
+- Architekturentscheidungen.
+- Die Ablösung bestehender Dokumente.
+
+Technische Implementierungsfragen sollen nicht einzeln zur Entscheidung vorgelegt werden.
+
+Bündele tatsächlich notwendige fachliche Rückfragen.
+
+Kennzeichne vorläufige Entscheidungen und Vorschläge als solche.
+
+Vermeide unnötige Fragerunden.
+
+# Teil G – Vorgehen und Abnahme
+
+## 25. Vorgehensweise
+
+Setze die Weiterentwicklung in folgenden Arbeitsschritten um.
+
+### Schritt 1 – Bestandsanalyse
+
+Analysiere den bestehenden Skill vollständig einschließlich aller Referenzdateien, Skripte, Arbeitsdaten und bisherigen Qualitätsregeln.
+
+### Schritt 2 – Zielarchitektur abgleichen
+
+Gleiche die vorgeschlagene Zielarchitektur mit dem bestehenden Skill ab.
+
+Identifiziere Bestandteile, die unverändert übernommen, angepasst, neu erstellt oder entfernt werden müssen.
+
+### Schritt 3 – Methodik weiterentwickeln
+
+Überarbeite die SKILL.md und die Referenzdateien auf Grundlage des Modells 1.2 und der getroffenen Entscheidungen.
+
+### Schritt 4 – Arbeitsdaten entwickeln
+
+Erstelle die Struktur des Dienstregisters und der Kennungsumsetzung.
+
+Kennzeichne noch nicht freigegebene Dienstlisten, Kürzel und fachliche Zuordnungen als Vorschlag.
+
+### Schritt 5 – Prüfskripte weiterentwickeln
+
+Überarbeite die bestehenden Prüfskripte und ergänze die notwendigen neuen Funktionen.
+
+Erhalte die bisherigen Prüfmechanismen.
+
+### Schritt 6 – Testen
+
+Führe Einzeltests, Integrationstests und Regressionstests durch.
+
+Prüfe insbesondere die Kompatibilität mit dem gemischten Dokumentbestand.
+
+### Schritt 7 – Pilotvalidierung
+
+Verwende Azure Blob Storage als exemplarischen Anwendungsfall.
+
+Prüfe dabei insbesondere:
+
+- Dienstauflösung über das Register.
+- Zuschnitt gegenüber Azure Files und Azure Data Lake Storage Gen2.
+- Gemeinsam genutzte Storage-Account-Einstellungen.
+- Querschnittsstandards.
+- Abschnitt 7.
+- Kennungsumsetzung.
+- Verweise.
+- Innere Schlüssigkeit.
+- Technische Prüfungen.
+- Fachliche Querchecks.
+
+Verwende hierfür bei Bedarf temporäre Testdokumente.
+
+Erstelle noch keinen fachlich verbindlichen produktiven Blob-Storage-Steckbrief.
+
+### Schritt 8 – Abschlussprüfung
+
+Prüfe den Skill als Gesamtsystem.
+
+Stelle insbesondere sicher, dass keine überholten Annahmen aus dem bisherigen Modell unbemerkt fortbestehen.
+
+## 26. Erwartete Ergebnisse
+
+Liefere abschließend:
+
+1. Den vollständigen neuen Skill.
+2. Eine Übersicht der Zielarchitektur.
+3. Eine Übersicht aller geänderten Dateien.
+4. Die übernommenen und erweiterten Qualitätsregeln.
+5. Die initiale Struktur des Dienstregisters.
+6. Die Struktur der Kennungsumsetzung.
+7. Die überarbeiteten Prüfskripte.
+8. Die durchgeführten Tests und deren Ergebnisse.
+9. Die Ergebnisse der Pilotvalidierung.
+10. Die noch offenen fachlichen Entscheidungen.
+11. Die bekannten technischen Einschränkungen.
+12. Eine Übersicht der nicht oder noch nicht automatisierbaren Prüfungen.
+13. Eine Empfehlung für die anschließende produktive Migration.
+
+## 27. Abgrenzung
+
+Gegenstand des Auftrags ist die Entwicklung und Validierung des neuen Skills.
+
+Noch nicht Bestandteil des Auftrags sind:
+
+- Die vollständige Migration sämtlicher Familiensteckbriefe.
+- Die verbindliche Freigabe neuer Dienststeckbriefe.
+- Die verbindliche Freigabe neuer Querschnittsstandards.
+- Die Ablösung bestehender Dokumente.
+- Die Veränderung produktiver Confluence-Seiten.
+- Die Änderung von Terraform-Repositories.
+- Die Veröffentlichung des neuen Skills im Marketplace.
+
+Der alte Skill bleibt unverändert erhalten.
+
+Die Veröffentlichung im Marketplace erfolgt erst nach meiner ausdrücklichen Freigabe und über den vorgesehenen Pull-Request-Prozess mit Ticketnummer.
+
+## 28. Abschließender Architekturgrundsatz
+
+Die Skripte gewährleisten die formale Integrität.
+
+Der Skill steuert die fachliche Qualität.
+
+Die fachliche Entscheidung und Freigabe verbleiben beim Menschen.
+
+Wir ändern den Zuschnitt und die Dokumentlandschaft, nicht die Qualität und die bisher erarbeitete Methodik.
+
+Der neue Skill soll einfacher erweiterbar, langfristig wartbar und mindestens genauso zuverlässig sein wie der bisherige Skill.
