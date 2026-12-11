@@ -1,0 +1,142 @@
+Ich habe die aktuelle Storage-Fassung 2.0 bis einschließlich Abschnitt 4 geprüft. Das Zuständigkeitsmodell zwischen SO-SEC und IT-CT bleibt dabei offen.
+
+Der Aufbau ist grundsätzlich brauchbar. Inhaltlich ist der Steckbrief aber noch kein widerspruchsfreier Konfigurationsstandard. Die größten Probleme sind die Vermischung von Blob Storage und Azure Files, miteinander unvereinbare Vorgaben und mehrere falsche Aussagen zur Wiederherstellung. Dazu kommen unnötige Umschreibungen etablierter Fachbegriffe.
+
+1. Blob Storage und Azure Files brauchen klar unterscheidbare Vorgaben
+
+P1 und P2 werden im Kopf unterschieden. Im Sollkatalog gelten viele Anforderungen anschließend pauschal für beide Dienste. Das funktioniert insbesondere bei Authentisierung, Verschlüsselung, Wiederherstellung und Zugriffsstufen nicht.
+
+Drei konkrete Konflikte sollten zuerst korrigiert werden:
+
+| Stelle | Befund | Erforderliche Änderung |
+| --- | --- | --- |
+| STO-23: Kontoschlüssel abgeschaltet | Azure Backup verlangt für Azure Files derzeit aktivierten Storage Account Key Access. Die pauschale Vorgabe kollidiert damit mit der vorgesehenen Sicherung. | Für P2 die technisch erforderliche Backup-Konfiguration ausdrücklich festlegen. Das Verbot, Schlüssel an Workload-Teams herauszugeben oder in Anwendungen zu hinterlegen, kann bestehen bleiben. |
+| STO-16: Kopiervorgänge auf private Anbindung begrenzt | Falls damit `allowedCopyScope=PrivateLink` gemeint ist, ist diese Einstellung laut Microsoft mit Azure Files Backup nicht unterstützt. | Den tatsächlichen Parameter und einen mit dem Backup vereinbaren Sollwert nennen. |
+| STO-16 gegenüber STO-50: Point-in-Time Restore | Blob Point-in-Time Restore wird weder mit `allowedCopyScope=PrivateLink` noch mit `allowedCopyScope=AAD` unterstützt. | Kopierbeschränkung und Wiederherstellungsverfahren müssen je Profil als unterstützte Kombination definiert werden. |
+
+Die beiden Backup-Einschränkungen stehen ausdrücklich in der Azure-Files-Supportmatrix. Die PITR-Einschränkung nennt Microsoft ebenfalls unmittelbar in der Dokumentation. Das sind keine sprachlichen Unschärfen, sondern Konflikte bei der Umsetzung. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/azure-file-share-support-matrix?tabs=vault-tier\&utm_source=chatgpt.com)
+
+Ich würde dafür die Gliederung beibehalten und die betroffenen Sollwerte mit „P1“ beziehungsweise „P2“ kennzeichnen.
+
+Auch STO-18, STO-19 und STO-41 sollten HTTPS/TLS und SMB getrennt behandeln. Azure Files besitzt inzwischen eine eigene Einstellung für verpflichtende SMB-Verschlüsselung. Außerdem lässt sich die Verwendung des Kontoschlüssels für SMB durch Ausschluss von NTLMv2 unterbinden. Eine allgemeine Aussage zu „unverschlüsseltem Transport“ oder „Kontoschlüsseln“ bildet diese Unterschiede nicht ausreichend ab. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/files/files-smb-protocol?utm_source=chatgpt.com)
+
+2. Mehrere technische Aussagen sind zu korrigieren
+
+| Stelle | Problem | Korrektur |
+| --- | --- | --- |
+| §1.6 und Alarmtabelle: Verkürzte Nachfrist löscht bereits geschützte ältere Objekte | Für Blob Soft Delete wird der Ablaufzeitpunkt beim Löschen beziehungsweise Überschreiben festgelegt. Bei Container Soft Delete gilt eine geänderte Frist ausdrücklich nur für anschließend gelöschte Container. | Änderungen schwächen den Schutz künftiger Löschungen. Eine pauschale rückwirkende Löschung bereits geschützter Daten darf daraus nicht abgeleitet werden. |
+| §2.2: Ohne Versionierung ist überschriebener Inhalt verloren | Blob Soft Delete kann bei unterstützten Überschreibvorgängen auch ohne Versionierung einen wiederherstellbaren Snapshot des vorherigen Inhalts erzeugen. | Die tatsächlich aktivierten Schutzfunktionen und unterstützten Vorgänge beschreiben. |
+| §1.1 und §1.11: Innerhalb eines Kontos gibt es keine erzwungene Trennung | Azure RBAC kann Blob-Zugriffe auf einzelne Container begrenzen. | Getrennte Konten können eure verbindliche Vorgabe sein. Begründung sollten gemeinsame Kontoeinstellungen, Ausfallbereiche und administrative Zugriffsmöglichkeiten sein. |
+| §2.1: Replikationsverzögerung ist nicht abfragbar | `Last Sync Time` zeigt, bis zu welchem Zeitpunkt Daten sicher in die sekundäre Region repliziert wurden. | Zwischen fehlender garantierter RPO-Zusage und vorhandener Abfragemöglichkeit unterscheiden. |
+| §1.9: Eine Lifecycle-Regel wirkt immer auf den gesamten Kontobestand | Regeln können durch Container-/Pfadpräfixe und Blob Index Tags eingeschränkt werden. | Die Regel wirkt auch auf vorhandene Daten innerhalb ihres definierten Geltungsbereichs. |
+
+Die Aussagen zu Soft Delete und Überschreiben ergeben sich aus den jeweiligen Schutzfunktionen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview?utm_source=chatgpt.com) Containerbezogene RBAC-Zuweisungen, Last Sync Time und Lifecycle-Filter sind ebenfalls dokumentierte Funktionen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access?utm_source=chatgpt.com)
+
+Zusätzlich fehlen bei der Beschreibung von Point-in-Time Restore in §1.6 und §2.2 die vollständigen Voraussetzungen: Blob Soft Delete, Blob Versioning und Change Feed. Die Wiederherstellungsfrist muss außerdem zu deren Aufbewahrung passen. STO-44 gehört deshalb ausdrücklich in die Voraussetzungskette. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/blobs/point-in-time-restore-overview?utm_source=chatgpt.com)
+
+Bei „Konto gelöscht“ würde ich die Aussage ebenfalls präzisieren: Azure bietet unter Voraussetzungen einen Wiederherstellungsversuch innerhalb von 14 Tagen. Dieser ist nicht garantiert und ersetzt keine unabhängige Sicherung. Der Steckbrief sollte zwischen „keine zugesicherte Wiederherstellung“ und „technisch grundsätzlich unmöglich“ unterscheiden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-recover?utm_source=chatgpt.com)
+
+3. Das Berechtigungsmodell enthält einen inneren Widerspruch
+
+STO-28 verlangt technische Identitäten für Anwendungen. STO-32 verlangt gleichzeitig, dass jede Datenrolle nur für die Dauer einer Tätigkeit aktiviert wird.
+
+Für eine laufende Anwendung muss ihre technische Identität aber die benötigten Laufzeitberechtigungen besitzen. Eine pauschale Aktivierung wie bei einem administrativen Benutzer passt dazu nicht.
+
+Vorschlag für STO-32:
+
+> Privilegierte menschliche Datenzugriffe werden zeitlich begrenzt aktiviert. Technische Identitäten erhalten die für den Anwendungsbetrieb erforderlichen, dauerhaft wirksamen Minimalberechtigungen.
+
+Die konkrete Abgrenzung zu normalen menschlichen Lesezugriffen sollte zum IAM-Steckbrief passen.
+
+Für Azure Files fehlt außerdem die zweite Berechtigungsebene: Neben den Berechtigungen auf Freigabeebene sind Verzeichnis- und Dateiberechtigungen über ACLs relevant. „Kleinste Ebene, beispielsweise ein Behälter“ beschreibt nur den Blob-Fall ausreichend. [learn.microsoft.com](https://learn.microsoft.com/en-us/rest/api/storageservices/authorize-requests-to-azure-storage?utm_source=chatgpt.com)
+
+STO-34 sollte zudem unterscheiden zwischen der zugreifenden Anwendungsidentität und dem fachlich handelnden Benutzer. Wenn eine Anwendung mit einer gemeinsamen technischen Identität zugreift, braucht die Zuordnung zum Endbenutzer ergänzende Anwendungsprotokollierung. Diese Anforderung gehört dann auch nach §3.3.
+
+4. Die Selbstständigkeit des Steckbriefs ist noch nicht durchgängig erreicht
+
+Der Satz, dass der Brief Querschnittsvorgaben grundsätzlich nicht wiederholt, passt nicht zu deinem Ziel.
+
+Ich würde ihn ersetzen durch:
+
+> Dieser Steckbrief enthält die für die Nutzung von Storage Services erforderlichen Vorgaben einschließlich ihrer servicespezifischen Ausprägung. Querschnittssteckbriefe ergänzen gemeinsame Verfahren und weiterführende Details.
+
+Konkret fehlen mir folgende Festlegungen direkt im Storage-Steckbrief:
+
+| Thema | Was hier stehen sollte |
+| --- | --- |
+| Backup | Welche Datenbestände beziehungsweise Profile eine unabhängige Sicherung benötigen und welches Sicherungsverfahren dafür vorgesehen ist. „Ersetzt keine Sicherung“ definiert noch keine Sicherungspflicht. |
+| Defender for Storage | Die einschlägige Vorgabe aus dem Security-Steckbrief einschließlich der Unterschiede zwischen Blob Storage und Azure Files. |
+| Verschlüsselungsschlüssel | Die für Storage notwendigen Anforderungen an einen Customer-Managed Key. Der bisherige Verweis greift zu kurz, weil KEY-47 die CMK anderer Dienste aus dem dortigen Leistungsumfang ausnimmt. |
+| Protokollierung | Die konkret erforderlichen Storage-Protokolle, ihre Zieltabellen und die hier geltende Aufbewahrung beziehungsweise deren eindeutige Zuordnung. |
+
+Bei Defender ist die Profilunterscheidung besonders wichtig: On-upload Malware Scanning wird für Blobs unterstützt. Daraus darf keine gleichlautende Scan-Zusage für SMB-Dateifreigaben entstehen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/defender-for-cloud/support-matrix-defender-for-storage?utm_source=chatgpt.com)
+
+Die Wiederholung solcher Vorgaben wäre hier sinnvoll. Ausführliche Verfahren zur Schlüsselrotation, Vorfallsbearbeitung oder zum Tresorbetrieb können weiterhin im Querschnitt verbleiben.
+
+5. Etablierte Begriffe direkt verwenden
+
+Einige Formulierungen machen den Text schwerer verständlich und verhindern die eindeutige Zuordnung zur Azure-Konfiguration.
+
+| Bisherige Formulierung | Verständlicher und eindeutig |
+| --- | --- |
+| Dateifreigaben über das Dateiprotokoll | Azure Files über SMB |
+| Dateiübertragung über ein eigenes Protokoll | SFTP |
+| Dateizugriff ohne Identitätsprüfung | Das tatsächlich gemeinte NFS-Protokoll ausdrücklich nennen |
+| Behälter | Blob-Container |
+| Nachfrist | Soft-Delete-Aufbewahrungsfrist |
+| Vom Dienst selbst getragene technische Identität | Managed Identity |
+| Zugriffstoken mit begrenzter Geltung | Shared Access Signature, hier User Delegation SAS |
+| Fortlaufender Änderungsnachweis | Blob Change Feed |
+| Momentaufnahme | Snapshot |
+| Wiederherstellung auf einen Zeitpunkt | Point-in-Time Restore, kurz PITR |
+
+Den englischen Begriff würde ich bei der ersten Verwendung kurz deutsch erklären und anschließend konsistent verwenden. Eine Umschreibung wie „Dateizugriff ohne Identitätsprüfung“ sollte außerdem keine technische Eigenschaft eines ganzen Protokolls suggerieren.
+
+6. Einige Sollwerte definieren noch keinen prüfbaren Zustand
+
+Beispiele:
+
+- STO-03: „Kontoart, die alle freigegebenen Dienste trägt“ definiert keine Kontoart.
+- STO-05: „georedundant“ legt die konkrete Redundanzvariante nicht fest.
+- STO-19: „jeweils freigegebene Fassung“ nennt weder den Wert noch eine eindeutige Bezugsquelle.
+- STO-30: „kürzeste Dauer, die der Zweck verlangt“ definiert keine überprüfbare Obergrenze.
+- STO-73: Eine gemeinsame Zugriffsstufe für Blob Storage und Azure Files ist zu undifferenziert.
+
+Für die spätere automatisierte Auswertung sollte eine Regel jeweils erkennen lassen: betroffenes Profil, Einstellung, Sollwert und gegebenenfalls Bedingung.
+
+Beispielsweise ist „Öffentlichen Netzwerkzugriff deaktivieren, `publicNetworkAccess=Disabled`“ verständlicher und eindeutiger als eine längere Beschreibung der gewünschten Wirkung.
+
+Offene Entscheidungen dürfen offen bleiben. Sie sollten aber nicht durch scheinbar verbindliche Formulierungen verdeckt werden.
+
+7. Protokollierung und Alarmierung präzisieren
+
+STO-58 bis STO-60 gehen in die richtige Richtung. Die konkreten Namen würden den Text sogar kürzer machen:
+
+| Profil | Protokollquelle | Pflichtkategorien | Zieltabelle |
+| --- | --- | --- | --- |
+| P1 Blob Storage | `blobServices` | `StorageRead`, `StorageWrite`, `StorageDelete` | `StorageBlobLogs` |
+| P2 Azure Files | `fileServices` | `StorageRead`, `StorageWrite`, `StorageDelete` | `StorageFileLogs` |
+
+Diese Kategorien und Tabellen sind von Microsoft dokumentiert. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference?utm_source=chatgpt.com)
+
+In der Alarmtabelle würde ich insbesondere folgende Begründungen ändern:
+
+- „Öffentlicher Zugang eingeschaltet“ ist eine kritische Konfigurationsabweichung. Die tatsächliche Erreichbarkeit hängt zusätzlich von den Netzregeln ab.
+- „Diagnoseeinstellung geändert“ bedeutet nicht automatisch vollständigen Protokollverlust. Alarmiert werden sollte die Entfernung oder unzulässige Veränderung der erforderlichen Kategorien und Ziele.
+- „Ungewöhnlich hohe gelesene Datenmenge“ sollte bei konkretem Abflussverdacht eine höhere Dringlichkeit erhalten können.
+- „Kontingent nahe der Grenze“ kündigt sich nicht zwingend über Tage an. Entscheidend sind Restkapazität und Wachstum.
+- „Lifecycle-Regel geändert“ ist nicht automatisch ein bereits freigegebener Vorgang. Eine nicht genehmigte Änderung muss anders behandelt werden.
+
+Das betrifft die technische Einstufung der Ereignisse, ohne die organisatorischen Zuständigkeiten vorwegzunehmen.
+
+8. Zielzustand, heutige Leistung und Durchsetzung sauber auseinanderhalten
+
+§3.2 verspricht zunächst einen vollständig eingerichteten Sollzustand einschließlich Protokollierung. Unmittelbar danach steht, dass die Datenzugriffsprotokollierung an keinem Konto gesetzt sei.
+
+Für das Workload-Team bleibt damit unklar, welche zugesicherte Leistung es heute erhält. Ich würde dort knapp zwischen „Zielumfang der Bereitstellung“ und „aktuell bereitgestelltem Umfang“ unterscheiden. Die Ursachen und Bearbeitung offener Punkte müssen dafür nicht erneut beschrieben werden.
+
+Auch STO-80 und STO-81 sind zu pauschal: Nicht jede Anforderung aus Abschnitt 1 lässt sich durch eine Azure Policy mit `Deny` verhindern. Beispielsweise brauchen Wiederherstellungstests, Protokollvollständigkeit und fachliche Aufbewahrungsangaben andere Nachweise.
+
+Bei STO-83 muss außerdem klar sein: Das Ablaufen einer Policy-Ausnahme beendet die Ausnahme. Es korrigiert nicht automatisch eine bereits vorhandene Fehlkonfiguration. Ein notwendiger Rückbau oder eine technische Korrektur braucht einen eigenen Mechanismus. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure?utm_source=chatgpt.com)
+
+Für die Überarbeitung würde ich zuerst die drei Umsetzungskonflikte aus Punkt 1 lösen, anschließend die falschen Wiederherstellungsaussagen korrigieren und danach die Begriffe und Sollwerte vereinheitlichen. Die vorhandene Gliederung kann dabei bestehen bleiben.
