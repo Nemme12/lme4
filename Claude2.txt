@@ -1,0 +1,15 @@
+### Anwendung von Querschnittsfunktionen
+
+Querschnittssteckbriefe definieren die dienstübergreifende Architektur, die gemeinsamen technischen und betrieblichen Vorgaben, die bereitgestellten Leistungen sowie die Verantwortlichkeiten.
+
+Jeder technische Dienststeckbrief konkretisiert sämtliche für seinen Geltungsbereich relevanten Querschnittsanforderungen. Die Konkretisierung erfolgt in Form dienstspezifischer, überprüfbarer Sollwerte.
+
+Bei der Erstellung, Fortschreibung und Prüfung eines Dienststeckbriefs sind alle Querschnittsfunktionen systematisch auf ihre Anwendbarkeit zu prüfen. Nicht anwendbare Anforderungen werden begründet.
+
+Die hierarchische Zuordnung eines Dienstes zu einer Querschnittsfunktion entbindet nicht von der Berücksichtigung der übrigen Querschnittsfunktionen.
+
+Ein Dienststeckbrief muss in sich schlüssig und eigenständig lesbar sein. Ein ausschließlicher Verweis auf einen Querschnittssteckbrief ist nicht ausreichend, wenn daraus die konkrete Sollkonfiguration des Dienstes nicht unmittelbar hervorgeht.
+
+Notwendige Wiederholungen von Vorgaben sind zulässig, sofern der führende Regelungsort eindeutig identifizierbar bleibt und die Konsistenz der Vorgaben sichergestellt wird.
+
+Bei Änderungen eines Querschnittssteckbriefs sind sämtliche betroffenen Dienststeckbriefe auf Anpassungsbedarf zu prüfen.
