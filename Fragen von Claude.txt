@@ -1,53 +1,47 @@
-❓ F1 — Vorrang bei Widerspruch zwischen Auftragstext und Modell 1.2
+Die Kürzel der sechzehn Familien sind STO, DBS, INT, KEY, NET, COM, KUB, REG, APP, HYB, DAT, AIS, MON, BAK, IAM und SEC. Damit ist Runde zwei konkret.
 
-Ich habe sechs Stellen gefunden, an denen dein Auftragstext und das Modelldokument verschiedene Dinge sagen. Das Modell ist jünger und detaillierter, trägt aber selbst den Status Entwurf zur Abstimmung, und seine eigene Verbindlichkeit steht in seinem Abschnitt 11 als offene Entscheidung.
+❓ F7 — Form eines Verweises über drei Dokumentarten
 
-Nr.	Auftragstext	Modell 1.2
-A	Sollkatalog behält genau fünf Spalten	Fünf Pflichtspalten, dazu Gilt für bei mehreren Profilen und Herkunft bei übernommenen Vorgaben
-B	Die sechs bisherigen Querschnittsfunktionen bleiben	Zwölf Querschnittsstandards QS-01 bis QS-12, teils umbenannt, sechs davon neu
-C	Abschnitte 1 bis 6 und Anhang	Zusätzlich Abschnitt 7 Querschnittsanforderungen als Pflichtkapitel mit Tabelle über alle Standards
-D	Dokumentationsort der Querschnittsvorgaben offenhalten	Entschieden, der Querschnittsstandard ist eine eigene Dokumentebene, die sechs Querschnittsfamilien werden dazu
-E	Die bestehende Gliederungsreferenz ist für die Abschnittsüberschriften führend	Neue H2-Titel, etwa Zuständigkeiten und Beiträge statt Betriebsmodell und Zuständigkeiten
-F	Modell Fassung 1.0	Vorliegende Fassung 1.2 – Entwurf, dazu eine Datei 1.1
-Punkt E ist dabei mehr als eine Formfrage. In KONTEXT.md steht seit dem 10.12.2026 als offener Punkt, dass fünf Dokumente die alten H2-Titel tragen und sechs die neuen, und dass zu entscheiden ist, welche gelten. Das Modell 1.2 entscheidet das zugunsten der neuen Titel.
+Das ist die Stelle, an der die heutige Prüfung am gründlichsten bricht. Sie erwartet in jedem Verweis die Form Familie NN mit zweistelliger Nummer und verlangt danach den Familiennamen. Ein Dienststeckbrief hat keine solche Nummer, und ein Querschnittsstandard trägt QS-02 statt einer Familiennummer. Heute würde jeder Verweis auf einen Dienststeckbrief als Verweisform ohne Nummer rot gemeldet.
 
-➡️ Das Modell 1.2 ist die Grundlage und gewinnt bei allen sechs Punkten. Dein Auftragstext beschreibt an diesen Stellen den Stand vor dem Modell. Mit einer Einschränkung bei A: die Spalte Herkunft lasse ich aus dem Sollkatalog heraus und führe sie in der Umsetzungstabelle, weil dein Auftrag das vorzieht und das Modell diese Variante in seinem Abschnitt 11 selbst als offen führt. Weil das Modell Entwurf ist, kennzeichnet der Skill Dienstliste, Kürzel und Standardliste durchgehend als Vorschlag.
+Die heutige Form trägt zwei Teile, einen stabilen Anker für die Maschine und einen lesbaren Namen für den Menschen. Familie 13 findet das Dokument, Monitoring & Observability überlebt eine Umbenennung der Datei. Diese Zweiteilung will ich erhalten, denn sie ist der Grund, warum die Prüfung heute Treffer und Fehlschlag unterscheiden kann.
 
-❓ F2 — Der Bestand ist während der Überführung gemischt
+Ein Verweis über den Produktnamen allein wäre nicht stabil. Microsoft benennt Dienste um, und Azure Active Directory heißt heute Microsoft Entra ID. Der stabile Anker eines Dienststeckbriefs ist deshalb sein Kürzel aus dem Register, nicht sein Name.
 
-Nach dem Modell läuft die Überführung Brief für Brief, und bis sie durch ist, liegen drei Dokumentarten gleichzeitig in latest: elf Familienbriefe, wachsende Querschnittsstandards und wachsende Dienststeckbriefe. Dein Auftrag sagt in Abschnitt 9, die Qualität der Querverweisprüfung dürfe sich nicht verschlechtern. Genau das passiert aber, wenn der neue Skill nur Dienststeckbriefe kennt, denn dann verliert der Verweissammler über die Hälfte des Bestands aus dem Blick, und zwar genau die Dokumente, auf die die neuen Steckbriefe verweisen.
+Dokumentart	Vorgeschlagene Form
+Querschnittsstandard	Querschnittsstandard QS-02 Monitoring & Observability, Abschnitt 1.8 Alarmierung
+Dienststeckbrief	Steckbrief Azure Blob Storage (BLOB), Abschnitt 1.4 Netzzugang
+Familiensteckbrief im Übergang	Familie 13 Monitoring & Observability, Abschnitt 1.8 Alarmierung unverändert
+➡️ Diese drei Formen, und ein Verweis auf eine einzelne Vorgabe nennt zusätzlich deren Kennung, also etwa MON-14. Der Prüfer löst das Kürzel in der Klammer gegen das Register auf und findet darüber die Datei. Die bisherige Form bleibt für Familienbriefe gültig und wird nicht nachgezogen, solange der Brief in Kraft ist. Ein Verweis auf ein noch nicht geschriebenes Dokument nennt den vorgesehenen Anker aus dem Register und bleibt damit auflösbar, sobald das Ziel entsteht.
 
-➡️ Der Skill servicebrief-v2 kennt alle drei Dokumentarten, erkennt sie am Dokument und prüft den Familienbrief im Übergang unverändert mit, einschließlich seiner Kennungen und Verweise. Der Arbeitsschritt Erstellen erzeugt dagegen nur noch Dienststeckbriefe und Querschnittsstandards. Ein Familienbrief wird nur noch fortgeschrieben, nicht neu angelegt.
+❓ F8 — Was mit einem Familienkürzel bei der Überführung geschieht
 
-❓ F3 — Verhältnis zum alten Skill und zur Auslösung
+Hier stecken zwei Fallen. Die erste: nach dem Modell behält ein überführter Brief sein Kürzel und seine Kennungen vollständig, MON-14 bleibt MON-14. Familie 07 wird nach Abschnitt 10 des Modells unmittelbar zum Steckbrief Azure Kubernetes Service, behält also KUB mit allen 151 Kennungen. Familie 01 dagegen zerfällt in fünf oder sechs Dienste. Würde einer davon STO erben, trüge er einen Teil der alten Nummern unverändert und die anderen Teile bekämen neue, und die Umsetzungstabelle hätte für dieselbe alte Kennung zwei verschiedene Lesarten.
 
-Dein Auftrag sagt, der bisherige Skill bleibe als Archiv vollständig und unverändert erhalten. Der Pull Request hat ihn aber schon in den Marketplace gebracht, nach plugins/cloud/skills/servicebrief. Bleiben beide dort unverändert, haben sie fast gleichlautende Beschreibungen, und bei einer Eingabe wie Steckbrief Storage ist nicht vorhersehbar, welcher von beiden anspringt. Ein Archiv, das weiter auslöst, ist kein Archiv.
+Die zweite Falle: QS-02 ist nach deinem Format eine syntaktisch gültige Kennung, nämlich Kürzel QS mit Nummer 02. Dokument-ID und Anforderungskennung wären nicht unterscheidbar, genau die Verwechslung, die du ausschließen willst. Entscheidend ist, dass die sechs überführten Standards ihre alten Kürzel behalten, ihre Anforderungen also MON-14 und IAM-07 heißen und nie QS-14. Damit ist QS innerhalb der Standards gar nicht als Anforderungskürzel nötig.
 
-➡️ Der alte Skill bleibt hier im Arbeitsverzeichnis unter servicebrief unverändert als Archiv liegen, und im Marketplace wird er durch servicebrief-v2 ersetzt. Das ist eine Änderung am Marketplace-Repo und braucht einen eigenen Pull Request mit Ticketnummer, den ich erst nach deiner Freigabe anlege. Bis dahin entsteht v2 nur lokal.
+➡️ Drei Regeln. Ein Brief, der ohne Teilung übergeht, behält Kürzel und Kennungen vollständig, das betrifft 07 und die sechs Querschnittsfamilien. Ein Brief, der sich teilt, legt sein Kürzel still, es wird nie wieder an eine Vorgabe vergeben, und alle Teile erhalten neue Kürzel. Das Kürzel QS wird im Register gesperrt und ist allein Dokument-ID eines Querschnittsstandards, während die sechs neuen Standards ohne Familienbrief eigene Kürzel bekommen, die ich im Register als Vorschlag kennzeichne.
 
-❓ F4 — Format und Ort des Dienstregisters
+❓ F9 — Gliederung eines Querschnittsstandards und eines kurzen Sollkatalogs
 
-Die Skripte sind reine .mjs-Dateien ohne Abhängigkeiten, und es gibt kein package.json. Node bringt keinen YAML-Leser mit. YAML würde also entweder eine Abhängigkeit erfordern, die auf den Runnern ohne Internetzugang nicht zu beschaffen ist, oder einen selbstgeschriebenen Teilparser, der bei der ersten ungewohnten Schreibweise still falsche Werte liefert.
+Zwei Dokumentarten haben noch keine festgelegte Gliederung. Beim Querschnittsstandard stellt sich die Frage, weil ein Familienbrief nach dem Modell zum Standard wird, also dasselbe Dokument weiterlebt. Behält es die Nummern 1 bis 6, bleiben alle eingehenden Verweise gültig, aber ein Standard hat kein Servicelevel und keine Herstellerleistung. Bekommt es eine eigene Gliederung, müssen alle Verweise aus elf Dokumenten nachgezogen werden.
 
-Drei Möglichkeiten. JSON liest Node eingebaut, verträgt aber keine Kommentare und ist von Hand unangenehm zu pflegen. Eine Markdown-Tabelle passt zu Verweisregister.md und Richtlinienzuordnung.md, trägt aber verschachtelte Felder wie Leistungsprofile und Unterressourcen schlecht. Beides zusammen wäre Doppelpflege.
+Beim kurzen Sollkatalog für Network Security Groups und Route Tables führt das Modell den Umfang in seinem Abschnitt 11 ausdrücklich als offene Entscheidung von IT-CT. Ohne eine Festlegung kann der Prüfer diese Dokumentart überhaupt nicht prüfen.
 
-➡️ JSON, abgelegt im Arbeitsverzeichnis unter $DZHYP_SERVICEBRIEF_ROOT\Dienstregister.json, weil es Arbeitsdaten sind und mit jedem Dienst wächst. Dazu im Skill eine Beschreibung der Felder und ein Prüflauf, der das Register selbst gegen diese Beschreibung stellt, damit ein Tippfehler im Register nicht erst im Steckbrief auffällt.
+➡️ Der Querschnittsstandard behält die Nummern 1 bis 6 und den Anhang. Die Abschnitte 2 und 4 werden begründet als nicht anwendbar gekennzeichnet, wie das Modell es für nicht zutreffende Pflichtkapitel vorsieht, und nicht entfernt. Abschnitt 7 trägt er nicht, denn das Pflichtkapitel weist die Abdeckung der Standards nach und ein Standard weist sich nicht selbst nach. Der kurze Sollkatalog trägt Kopfdaten, Geltungsbereich, Lesehilfe, Abschnitt 1, Abschnitt 7 und den Anhang, die Abschnitte 2 bis 6 begründet als nicht anwendbar. Ich kennzeichne das als Vorschlag und führe die Entscheidung als offenen Punkt, weil sie nach dem Modell bei IT-CT liegt.
 
-❓ F5 — Testmuster für die Prüfskripte
+❓ F10 — Ort und Sichtbarkeit der Kennungsumsetzung
 
-Dein Auftrag will Testfälle mit gültigen und absichtlich fehlerhaften Dokumenten. Die echten Briefe tragen 90 bis 125 Kilobyte und ändern sich bei jedem Durchgang, sie taugen deshalb nicht als Prüfmuster.
+Das Modell sagt, ein aufgeteilter Brief hinterlasse eine Umsetzungstabelle als Verweisquelle. Dein Auftrag zieht eine separate Arbeitsdatei vor. Beides zugleich wäre Doppelpflege, und die hast du untersagt.
 
-➡️ Kleine künstliche Dokumente unter servicebrief-v2/tests, je Dokumentart ein fehlerfreies Muster und dazu je Prüfung ein Muster, das genau diesen einen Fehler trägt. Dazu ein Läufer, der erwartete gegen erhaltene Befunde stellt. Die echten Briefe bleiben außen vor.
+Die Zuordnung muss zwei verschiedene Leser bedienen. Der Prüfer muss zu einer beliebigen alten Kennung die Nachfolger finden, ohne zu wissen, aus welcher Familie sie stammt. Ein Mensch, der im Berechtigungskonzept auf STO-10 stößt, muss nachschlagen können, auch wenn der Familienbrief längst im Archiv liegt.
 
-Die Folgefragen hängen an F1 und kommen in der nächsten Runde. Das betrifft vor allem die Kennungsmigration, den Zuschnitt der zwölf Standards und die Frage, welche Prüfungen der Prüfer über den Abschnitt 7 und über die gemeinsam genutzten Ressourcen führen kann. Die Befunde des Subagenten zu den Skripten fließen dort ein.
+➡️ Führend ist eine maschinenlesbare Datei Kennungsumsetzung.json neben dem Register, mit einer alten Kennung auf beliebig viele neue und je Zuordnung einem Vermerk, ob die Vorgabe übernommen, aufgeteilt, in einen Standard überführt, anderweitig abgedeckt, begründet entfallen oder noch offen ist. Daraus erzeugt ein Skript die lesbare Umsetzungstabelle je abgelöstem Familienbrief, sobald dieser abgelöst wird. Die Tabelle wird also erzeugt und nicht gepflegt, damit es bei einer führenden Quelle bleibt.
 
+❓ F11 — Wer den Migrationsstatus setzt und wann ein Familienbrief abgelöst ist
 
-❓ F6 — Länge der Kürzel und Form der Kennung
+Du hast vier Zustände verlangt, nämlich Vorhandensein, Bearbeitungsstand, fachliche Gültigkeit und Migrationsstatus, und du hast gesagt, die Umstellung erfolge nicht automatisch durch das Vorhandensein eines neuen Dokuments. Damit darf der Skill den Status nicht selbst fortschreiben, sonst löst er einen Brief durch das Schreiben eines anderen ab.
 
-Die Kennungsform steckt an drei Stellen als Regulärer Ausdruck [A-Z]{3}-\d{2,3} im Code, also genau drei Großbuchstaben. Deine Beispiele in Abschnitt 10 des Auftrags verwenden BLOB-10, FILE-08 und ADLS-07, also vier Buchstaben. Mit der heutigen Prüfung wäre keine dieser Kennungen gültig, und schlimmer: der Prüfer würde sie gar nicht als Kennung erkennen und dann melden, das Dokument trage keine einzige.
+➡️ Der Migrationsstatus und die fachliche Gültigkeit stehen als Daten im Register und werden ausschließlich auf deine ausdrückliche Ansage geändert. Vorhandensein und Bearbeitungsstand ermittelt der Skill selbst aus dem Dateibestand und dem Prüflauf. Der Statusbericht stellt beides getrennt dar und nennt zusätzlich, wo der Skill eine Ablösung für belegt hält, nämlich wenn jede Vorgabe des Familienbriefs in der Kennungsumsetzung einen Vermerk trägt. Das ist ein Vorschlag an dich und kein Zustand, und bis zu deiner Ansage bleibt der Brief in Kraft.
 
-Bei dreißig und mehr Diensten wird es mit drei Buchstaben außerdem eng und unleserlich. Blob, Files und Data Lake müssten sich STO, STF und STD teilen oder ähnlich Künstliches.
-
-➡️ Kürzel aus zwei bis sechs Großbuchstaben, Ziffern erlaubt ab der zweiten Stelle, dazu Bindestrich und zwei- bis dreistellige Nummer. Also BLOB-10, ADLS-07, AKS-12 und QS-02 sind gültig. Die Prüfung liest die zulässigen Kürzel nicht mehr aus einem Muster, sondern aus dem Dienstregister, und meldet ein Kürzel, das dort nicht steht, als Befund. Das ist strenger als heute, weil heute jedes beliebige Dreibuchstabenwort durchgeht.
-
-Damit stehen sechs Fragen offen. Die Antworten auf F1 bis F6 schalten die nächste Runde frei, in der es vor allem um die Verweisform auf einen Dienststeckbrief geht. Das ist der Punkt, an dem die heutige Prüfung am gründlichsten bricht, denn sie erwartet in jedem Verweis die Form Familie NN mit zweistelliger Nummer, und ein Dienststeckbrief hat keine solche Nummer.
+Was danach noch offen ist, hängt an F7 und F9. Das betrifft vor allem die Frage, welche der neuen Querchecks aus Abschnitt 9 deines Auftrags mechanisch tragen und welche einen Prüfauftrag an den Agenten brauchen. Die gemeinsam genutzten Storage-Account-Einstellungen sind dort der schwierigste Fall, weil ein Widerspruch zwischen zwei Steckbriefen nur erkennbar ist, wenn beide dieselbe Einstellung gleich benennen.
