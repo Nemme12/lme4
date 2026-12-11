@@ -1,0 +1,53 @@
+❓ F1 — Vorrang bei Widerspruch zwischen Auftragstext und Modell 1.2
+
+Ich habe sechs Stellen gefunden, an denen dein Auftragstext und das Modelldokument verschiedene Dinge sagen. Das Modell ist jünger und detaillierter, trägt aber selbst den Status Entwurf zur Abstimmung, und seine eigene Verbindlichkeit steht in seinem Abschnitt 11 als offene Entscheidung.
+
+Nr.	Auftragstext	Modell 1.2
+A	Sollkatalog behält genau fünf Spalten	Fünf Pflichtspalten, dazu Gilt für bei mehreren Profilen und Herkunft bei übernommenen Vorgaben
+B	Die sechs bisherigen Querschnittsfunktionen bleiben	Zwölf Querschnittsstandards QS-01 bis QS-12, teils umbenannt, sechs davon neu
+C	Abschnitte 1 bis 6 und Anhang	Zusätzlich Abschnitt 7 Querschnittsanforderungen als Pflichtkapitel mit Tabelle über alle Standards
+D	Dokumentationsort der Querschnittsvorgaben offenhalten	Entschieden, der Querschnittsstandard ist eine eigene Dokumentebene, die sechs Querschnittsfamilien werden dazu
+E	Die bestehende Gliederungsreferenz ist für die Abschnittsüberschriften führend	Neue H2-Titel, etwa Zuständigkeiten und Beiträge statt Betriebsmodell und Zuständigkeiten
+F	Modell Fassung 1.0	Vorliegende Fassung 1.2 – Entwurf, dazu eine Datei 1.1
+Punkt E ist dabei mehr als eine Formfrage. In KONTEXT.md steht seit dem 10.12.2026 als offener Punkt, dass fünf Dokumente die alten H2-Titel tragen und sechs die neuen, und dass zu entscheiden ist, welche gelten. Das Modell 1.2 entscheidet das zugunsten der neuen Titel.
+
+➡️ Das Modell 1.2 ist die Grundlage und gewinnt bei allen sechs Punkten. Dein Auftragstext beschreibt an diesen Stellen den Stand vor dem Modell. Mit einer Einschränkung bei A: die Spalte Herkunft lasse ich aus dem Sollkatalog heraus und führe sie in der Umsetzungstabelle, weil dein Auftrag das vorzieht und das Modell diese Variante in seinem Abschnitt 11 selbst als offen führt. Weil das Modell Entwurf ist, kennzeichnet der Skill Dienstliste, Kürzel und Standardliste durchgehend als Vorschlag.
+
+❓ F2 — Der Bestand ist während der Überführung gemischt
+
+Nach dem Modell läuft die Überführung Brief für Brief, und bis sie durch ist, liegen drei Dokumentarten gleichzeitig in latest: elf Familienbriefe, wachsende Querschnittsstandards und wachsende Dienststeckbriefe. Dein Auftrag sagt in Abschnitt 9, die Qualität der Querverweisprüfung dürfe sich nicht verschlechtern. Genau das passiert aber, wenn der neue Skill nur Dienststeckbriefe kennt, denn dann verliert der Verweissammler über die Hälfte des Bestands aus dem Blick, und zwar genau die Dokumente, auf die die neuen Steckbriefe verweisen.
+
+➡️ Der Skill servicebrief-v2 kennt alle drei Dokumentarten, erkennt sie am Dokument und prüft den Familienbrief im Übergang unverändert mit, einschließlich seiner Kennungen und Verweise. Der Arbeitsschritt Erstellen erzeugt dagegen nur noch Dienststeckbriefe und Querschnittsstandards. Ein Familienbrief wird nur noch fortgeschrieben, nicht neu angelegt.
+
+❓ F3 — Verhältnis zum alten Skill und zur Auslösung
+
+Dein Auftrag sagt, der bisherige Skill bleibe als Archiv vollständig und unverändert erhalten. Der Pull Request hat ihn aber schon in den Marketplace gebracht, nach plugins/cloud/skills/servicebrief. Bleiben beide dort unverändert, haben sie fast gleichlautende Beschreibungen, und bei einer Eingabe wie Steckbrief Storage ist nicht vorhersehbar, welcher von beiden anspringt. Ein Archiv, das weiter auslöst, ist kein Archiv.
+
+➡️ Der alte Skill bleibt hier im Arbeitsverzeichnis unter servicebrief unverändert als Archiv liegen, und im Marketplace wird er durch servicebrief-v2 ersetzt. Das ist eine Änderung am Marketplace-Repo und braucht einen eigenen Pull Request mit Ticketnummer, den ich erst nach deiner Freigabe anlege. Bis dahin entsteht v2 nur lokal.
+
+❓ F4 — Format und Ort des Dienstregisters
+
+Die Skripte sind reine .mjs-Dateien ohne Abhängigkeiten, und es gibt kein package.json. Node bringt keinen YAML-Leser mit. YAML würde also entweder eine Abhängigkeit erfordern, die auf den Runnern ohne Internetzugang nicht zu beschaffen ist, oder einen selbstgeschriebenen Teilparser, der bei der ersten ungewohnten Schreibweise still falsche Werte liefert.
+
+Drei Möglichkeiten. JSON liest Node eingebaut, verträgt aber keine Kommentare und ist von Hand unangenehm zu pflegen. Eine Markdown-Tabelle passt zu Verweisregister.md und Richtlinienzuordnung.md, trägt aber verschachtelte Felder wie Leistungsprofile und Unterressourcen schlecht. Beides zusammen wäre Doppelpflege.
+
+➡️ JSON, abgelegt im Arbeitsverzeichnis unter $DZHYP_SERVICEBRIEF_ROOT\Dienstregister.json, weil es Arbeitsdaten sind und mit jedem Dienst wächst. Dazu im Skill eine Beschreibung der Felder und ein Prüflauf, der das Register selbst gegen diese Beschreibung stellt, damit ein Tippfehler im Register nicht erst im Steckbrief auffällt.
+
+❓ F5 — Testmuster für die Prüfskripte
+
+Dein Auftrag will Testfälle mit gültigen und absichtlich fehlerhaften Dokumenten. Die echten Briefe tragen 90 bis 125 Kilobyte und ändern sich bei jedem Durchgang, sie taugen deshalb nicht als Prüfmuster.
+
+➡️ Kleine künstliche Dokumente unter servicebrief-v2/tests, je Dokumentart ein fehlerfreies Muster und dazu je Prüfung ein Muster, das genau diesen einen Fehler trägt. Dazu ein Läufer, der erwartete gegen erhaltene Befunde stellt. Die echten Briefe bleiben außen vor.
+
+Die Folgefragen hängen an F1 und kommen in der nächsten Runde. Das betrifft vor allem die Kennungsmigration, den Zuschnitt der zwölf Standards und die Frage, welche Prüfungen der Prüfer über den Abschnitt 7 und über die gemeinsam genutzten Ressourcen führen kann. Die Befunde des Subagenten zu den Skripten fließen dort ein.
+
+
+❓ F6 — Länge der Kürzel und Form der Kennung
+
+Die Kennungsform steckt an drei Stellen als Regulärer Ausdruck [A-Z]{3}-\d{2,3} im Code, also genau drei Großbuchstaben. Deine Beispiele in Abschnitt 10 des Auftrags verwenden BLOB-10, FILE-08 und ADLS-07, also vier Buchstaben. Mit der heutigen Prüfung wäre keine dieser Kennungen gültig, und schlimmer: der Prüfer würde sie gar nicht als Kennung erkennen und dann melden, das Dokument trage keine einzige.
+
+Bei dreißig und mehr Diensten wird es mit drei Buchstaben außerdem eng und unleserlich. Blob, Files und Data Lake müssten sich STO, STF und STD teilen oder ähnlich Künstliches.
+
+➡️ Kürzel aus zwei bis sechs Großbuchstaben, Ziffern erlaubt ab der zweiten Stelle, dazu Bindestrich und zwei- bis dreistellige Nummer. Also BLOB-10, ADLS-07, AKS-12 und QS-02 sind gültig. Die Prüfung liest die zulässigen Kürzel nicht mehr aus einem Muster, sondern aus dem Dienstregister, und meldet ein Kürzel, das dort nicht steht, als Befund. Das ist strenger als heute, weil heute jedes beliebige Dreibuchstabenwort durchgeht.
+
+Damit stehen sechs Fragen offen. Die Antworten auf F1 bis F6 schalten die nächste Runde frei, in der es vor allem um die Verweisform auf einen Dienststeckbrief geht. Das ist der Punkt, an dem die heutige Prüfung am gründlichsten bricht, denn sie erwartet in jedem Verweis die Form Familie NN mit zweistelliger Nummer, und ein Dienststeckbrief hat keine solche Nummer.
