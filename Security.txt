@@ -1,0 +1,152 @@
+Ich würde das Modell zunächst bewusst auf die **Sicherheitsverantwortung für die Cloud-Infrastruktur** reduzieren. Die Frage, wie wir gegenüber den Workload-Teams auftreten, würde ich separat betrachten. Das sind zwei unterschiedliche organisatorische Entscheidungen.
+
+Der Vorschlag deines Kollegen geht bereits in die richtige Richtung. Ich würde allerdings zwischen dem sicheren Betrieb, der Steuerung von Sicherheitsabweichungen und der unabhängigen Kontrolle unterscheiden.
+
+# 1. Vereinfachtes Security Responsibility Model
+
+Aus den bisher acht Tätigkeiten würde ich sechs übergeordnete Tätigkeiten machen.
+
+| Nr. | Tätigkeit | Zentrale Fragestellung |
+|---|---|---|
+| 1 | **Anforderungen stellen** | Welcher Sicherheitszustand soll erreicht werden? |
+| 2 | **Konkrete Vorgaben ableiten** | Wie wird die Sicherheitsanforderung technologiespezifisch konkretisiert? |
+| 3 | **Vorgaben umsetzen** | Wer implementiert die erforderlichen technischen Maßnahmen? |
+| 4 | **Sicheren Betrieb gewährleisten** | Wer betreibt die Maßnahmen, überwacht ihre technische Funktion und behebt Abweichungen? |
+| 5 | **Einhaltung überwachen und Maßnahmen steuern** | Wer erkennt und bewertet Abweichungen, fordert deren Behebung ein und hält diese nach? |
+| 6 | **Wirksamkeit unabhängig prüfen** | Wer prüft unabhängig, ob die Anforderungen angemessen und wirksam umgesetzt sind? |
+
+Damit haben wir eine durchgängige Verantwortungskette von der Anforderung bis zur unabhängigen Kontrolle.
+
+Die Tätigkeiten 4 und 5 würde ich bewusst nicht zusammenführen. **Wer eine Infrastruktur sicher betreibt, muss nicht zwangsläufig auch die übergreifende Steuerung von Sicherheitsabweichungen verantworten.** Genau hier unterscheiden sich unsere Organisationsmodelle.
+
+# 2. Einfaches Praxisbeispiel: Azure Storage Account
+
+Wir betrachten ausschließlich einen durch IT-CT betriebenen Storage Account innerhalb der Cloud-Infrastruktur.
+
+Die Sicherheitsanforderung lautet: **Storage Accounts dürfen grundsätzlich nicht öffentlich über das Internet erreichbar sein.**
+
+| Nr. | Tätigkeit | Konkretes Praxisbeispiel |
+|---|---|---|
+| 1 | Anforderungen stellen | Festlegen, dass Storage Accounts grundsätzlich nicht öffentlich erreichbar sein dürfen. |
+| 2 | Konkrete Vorgaben ableiten | Public Network Access deaktivieren, Private Endpoints vorsehen und die Vorgaben im Service-Steckbrief dokumentieren. |
+| 3 | Vorgaben umsetzen | Terraform-Module anpassen und eine entsprechende Azure Policy implementieren. |
+| 4 | Sicheren Betrieb gewährleisten | Policy und Module betreiben, technische Funktionsfähigkeit sicherstellen und fehlerhafte Konfigurationen korrigieren. |
+| 5 | Einhaltung überwachen und Maßnahmen steuern | Über Azure Policy, Defender oder perspektivisch Wiz Abweichungen erkennen, bewerten, Behebungsfristen setzen und die Behebung nachhalten. |
+| 6 | Wirksamkeit unabhängig prüfen | Unabhängig überprüfen, ob Storage Accounts tatsächlich entsprechend den Anforderungen geschützt sind und Abweichungen angemessen behandelt werden. |
+
+# 3. Verantwortungsmatrix – ausschließlich R und A
+
+Ich würde zunächst bewusst auf C und I verzichten. Uns interessiert im ersten Schritt, wer eine Tätigkeit ausführt und wer das Ergebnis verantwortet.
+
+| Kürzel | Bedeutung |
+|---|---|
+| **R – Responsible** | Führt die Tätigkeit aus. |
+| **A – Accountable** | Trägt die Ergebnisverantwortung für die Tätigkeit und verfügt über die notwendigen Entscheidungsbefugnisse. |
+| **A/R** | Verantwortet die Tätigkeit und führt sie selbst aus. |
+
+Für jede Tätigkeit sollte genau eine Ergebnisverantwortung (A) festgelegt werden.
+
+## Modell 1 – Security-zentriert
+
+SO-SEC steuert die Sicherheit. IT-CT konkretisiert, implementiert und betreibt die technischen Maßnahmen.
+
+| Tätigkeit | SO-SEC | IT-CT | Second Line |
+|---|:---:|:---:|:---:|
+| 1. Anforderungen stellen | A/R | | |
+| 2. Konkrete Vorgaben ableiten | A | R | |
+| 3. Vorgaben umsetzen | | A/R | |
+| 4. Sicheren Betrieb gewährleisten | | A/R | |
+| 5. Einhaltung überwachen und Maßnahmen steuern | A/R | | |
+| 6. Wirksamkeit unabhängig prüfen | | | A/R |
+
+**Charakteristik:** SO-SEC entscheidet über die konkreten Sicherheitsvorgaben und steuert deren Einhaltung. IT-CT verantwortet die technisch korrekte Umsetzung und den Betrieb.
+
+## Modell 2 – Service-zentriert
+
+SO-SEC formuliert die Sicherheitsanforderungen. IT-CT verantwortet die Erreichung und Aufrechterhaltung des geforderten Sicherheitszustands.
+
+| Tätigkeit | SO-SEC | IT-CT | Second Line |
+|---|:---:|:---:|:---:|
+| 1. Anforderungen stellen | A/R | | |
+| 2. Konkrete Vorgaben ableiten | | A/R | |
+| 3. Vorgaben umsetzen | | A/R | |
+| 4. Sicheren Betrieb gewährleisten | | A/R | |
+| 5. Einhaltung überwachen und Maßnahmen steuern | | A/R | |
+| 6. Wirksamkeit unabhängig prüfen | | | A/R |
+
+**Charakteristik:** Die operative Sicherheitsverantwortung wird vollständig in die Infrastruktur- und Serviceverantwortung integriert. SO-SEC gibt das Sicherheitsziel vor, IT-CT verantwortet dessen Erreichung.
+
+## Modell 3 – Föderiert
+
+SO-SEC und IT-CT übernehmen eigenständige Sicherheitsfunktionen. In dieser beispielhaften Ausprägung verantwortet IT-CT das Cloud Security Engineering, während SO-SEC die übergreifende Überwachung und Maßnahmensteuerung übernimmt.
+
+| Tätigkeit | SO-SEC | IT-CT | Second Line |
+|---|:---:|:---:|:---:|
+| 1. Anforderungen stellen | A/R | | |
+| 2. Konkrete Vorgaben ableiten | | A/R | |
+| 3. Vorgaben umsetzen | | A/R | |
+| 4. Sicheren Betrieb gewährleisten | | A/R | |
+| 5. Einhaltung überwachen und Maßnahmen steuern | A/R | | |
+| 6. Wirksamkeit unabhängig prüfen | | | A/R |
+
+**Charakteristik:** IT-CT besitzt die Gestaltungs- und Betriebsverantwortung für die technischen Sicherheitsmaßnahmen. SO-SEC übernimmt die operative Überwachung und Steuerung von Sicherheitsabweichungen.
+
+# 4. Direkter Vergleich der Ergebnisverantwortung (A)
+
+Diese Tabelle würde ich als zentrale Diskussionsgrundlage verwenden.
+
+| Tätigkeit | Modell 1 | Modell 2 | Modell 3 |
+|---|---|---|---|
+| Anforderungen stellen | SO-SEC | SO-SEC | SO-SEC |
+| Konkrete Vorgaben ableiten | **SO-SEC** | **IT-CT** | **IT-CT** |
+| Vorgaben umsetzen | IT-CT | IT-CT | IT-CT |
+| Sicheren Betrieb gewährleisten | IT-CT | IT-CT | IT-CT |
+| Einhaltung überwachen und Maßnahmen steuern | **SO-SEC** | **IT-CT** | **SO-SEC** |
+| Wirksamkeit unabhängig prüfen | Second Line | Second Line | Second Line |
+
+Interessanterweise unterscheiden sich die drei Modelle auf dieser Abstraktionsebene im Wesentlichen nur an **zwei entscheidenden Stellen**:
+
+| Entscheidungsdimension | Fragestellung |
+|---|---|
+| **Gestaltungsverantwortung** | Wer entscheidet, wie eine Sicherheitsanforderung technisch umgesetzt wird? |
+| **Operative Security-Steuerung** | Wer überwacht die Einhaltung und verantwortet die Steuerung von Sicherheitsabweichungen? |
+
+Genau darüber würde ich mit SO-SEC diskutieren.
+
+# 5. Weitere Praxisfälle zur Validierung
+
+Das gleiche Raster lässt sich anschließend auf unterschiedliche Infrastrukturthemen anwenden, ohne das Verantwortungsmodell jedes Mal neu zu entwickeln.
+
+| Infrastrukturthema | Beispiel |
+|---|---|
+| Network Security | Azure Firewall und Firewall-Regeländerungen |
+| Identity Security | Privilegierte RBAC-Berechtigungen |
+| Kubernetes Security | AKS-Härtung und Node Pool Patch Management |
+| Logging | Verpflichtende Diagnostic Settings |
+| DevSecOps | Security Gates in GitHub |
+| Vulnerability Management | Schwachstellen auf Azure- oder Arc-Servern |
+| Security Tooling | Konfiguration von Defender oder perspektivisch Wiz |
+| Encryption | Verschlüsselung und Schlüsselmanagement |
+
+# 6. Separater zweiter Schritt – Schnittstelle zu den Workload-Teams
+
+Erst nachdem die Verantwortung für die Infrastruktur geklärt ist, würde ich die zweite Dimension betrachten.
+
+| Infrastrukturverantwortung | Workload-Schnittstelle |
+|---|---|
+| Wer stellt Anforderungen? | Wer kommuniziert Anforderungen an die Teams? |
+| Wer definiert technische Vorgaben? | Wer berät die Teams bei der Umsetzung? |
+| Wer genehmigt Änderungen? | Wer nimmt Änderungsanträge entgegen? |
+| Wer bewertet Findings? | Wer adressiert Findings an die Teams? |
+| Wer steuert Sicherheitsmaßnahmen? | Wer verfolgt die Maßnahmen gegenüber den Teams nach? |
+| Wer bewertet Ausnahmen? | Wer begleitet Ausnahmeanträge der Teams? |
+
+Damit lassen sich zwei eigenständige Entscheidungen treffen:
+
+**Schritt 1 – Security Responsibility Model:** Wer verantwortet welche Sicherheitstätigkeiten innerhalb der Cloud-Infrastruktur?
+
+**Schritt 2 – Security Interaction Model:** Wie treten IT-CT und SO-SEC gegenüber den Workload-Teams auf? Gibt es einen zentralen Ansprechpartner oder mehrere funktionsbezogene Ansprechpartner?
+
+Ich würde tatsächlich mit den sechs Tätigkeiten und dem Storage-Beispiel beginnen. Das ist einfach genug für eine gemeinsame Diskussion und gleichzeitig spezifisch genug, um die wesentlichen Unterschiede der Organisationsmodelle herauszuarbeiten.
+
+Die dargestellten R/A-Zuordnungen sind bewusst konkrete Diskussionshypothesen. Insbesondere die Anforderungsverantwortung von SO-SEC und die unabhängige Prüfung durch die Second Line setzen entsprechende bankinterne Mandate voraus. Die formale Risikoakzeptanz ist separat zu regeln.
