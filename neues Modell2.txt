@@ -1,0 +1,225 @@
+Ich würde die **Querschnittsthemen als eigenständige Ebene neben den Azure-Service-Steckbriefen** verorten. Sie sind weder klassische Azure-Services noch reine Bestandteile des Plattformkonzepts. Vielmehr beschreiben sie verbindliche, technologieübergreifende Standards für die Nutzung und den Betrieb der Cloud-Plattform.
+
+Wichtig ist dabei die Unterscheidung zwischen einer **Funktion**, einem **technischen Service** und dessen **konkreter Nutzung**.
+
+Beispielsweise ist Monitoring eine Querschnittsfunktion, während Log Analytics Workspace ein konfigurierbarer Azure-Service ist. Beide benötigen eine Dokumentation, aber mit unterschiedlichen Zielsetzungen.
+
+## 1. Vorgeschlagene Dokumentationsarchitektur
+
+```text
+Cloud Governance & Plattformmanagement
+│
+├── 01 Plattformkonzepte
+│   ├── Azure-Plattformkonzept
+│   └── Kubernetes-Plattformkonzept
+│
+├── 02 Querschnittsstandards
+│   ├── Identity & Access Management
+│   ├── Monitoring & Observability
+│   ├── Backup & Recovery
+│   ├── Network Security & Connectivity
+│   ├── Encryption & Key Management
+│   ├── Vulnerability & Patch Management
+│   ├── Security Monitoring & Detection
+│   ├── Infrastructure as Code & Deployment
+│   ├── Resilience & Availability
+│   └── Tagging & Asset Management
+│
+├── 03 Azure-Service-Steckbriefe
+│   ├── Azure Blob Storage
+│   ├── Azure Files
+│   ├── Azure SQL Database
+│   ├── Azure Kubernetes Service
+│   ├── Azure Key Vault
+│   ├── Log Analytics Workspace
+│   ├── Azure Application Gateway
+│   ├── Azure Backup
+│   ├── Azure Managed Identity
+│   └── ...
+│
+├── 04 Prozesse & Betriebsverfahren
+│   ├── Cloud-Service-Freigabe
+│   ├── Cloud-Service-Änderung
+│   ├── Workload-Onboarding
+│   ├── Incident & Problem Management
+│   └── ...
+│
+└── 05 Cloud Controls
+    ├── Kontrollkatalog
+    ├── Control Mapping
+    ├── Technische Kontrolldurchsetzung
+    └── Kontrollnachweise
+```
+
+## 2. Abgrenzung der Dokumentationsebenen
+
+| Dokumentationsebene | Beantwortet welche Frage? |
+|---|---|
+| Bankweite Vorgaben | Was muss grundsätzlich eingehalten werden? |
+| Plattformkonzept | Wie ist unsere Plattform aufgebaut und organisiert? |
+| Querschnittsstandard | Wie setzen wir eine übergreifende Anforderung innerhalb der Cloud um? |
+| Azure-Service-Steckbrief | Wie muss ein konkreter Azure-Service konfiguriert und betrieben werden? |
+| Betriebsverfahren | Wer macht was, wann und wie? |
+| Cloud Controls | Wie wird die Einhaltung der Anforderungen sichergestellt und nachgewiesen? |
+
+Damit würde ich die Querschnittsstandards als **Bindeglied zwischen den bankweiten Vorgaben und den konkreten technischen Konfigurationsstandards** verstehen.
+
+## 3. Welche Querschnittsstandards würde ich vorsehen?
+
+| ID | Querschnittsstandard | Übergreifende Regelungsinhalte | Zugehörige technische Services bzw. Komponenten |
+|---|---|---|---|
+| QS-01 | Identity & Access Management (IAM/IRM) | Authentifizierung, Autorisierung, Least Privilege, privilegierte Zugriffe, technische Identitäten | Entra ID, Managed Identities, Azure RBAC, PIM, One Identity, CyberArk |
+| QS-02 | Monitoring & Observability | Logging-Architektur, Alarmierung, Aufbewahrung, Zuständigkeiten, Eskalation | Azure Monitor, Log Analytics, Application Insights, Managed Grafana |
+| QS-03 | Backup & Recovery | Sicherungsstrategie, RPO/RTO, Aufbewahrung, Wiederherstellungstests, Verantwortlichkeiten | Azure Backup, Recovery Services Vault, Backup Vault, native PaaS-Sicherungsfunktionen |
+| QS-04 | Network Security & Connectivity | Netzwerksegmentierung, private Kommunikation, Internetzugriffe, DNS, hybride Anbindung | Azure Firewall, NSG, Private Endpoint, ExpressRoute |
+| QS-05 | Encryption & Key Management | Verschlüsselung, Schlüsselverwaltung, Rotation, Zertifikate, Secrets | Key Vault, Managed HSM, native Serviceverschlüsselung |
+| QS-06 | Vulnerability & Patch Management | Schwachstellenerkennung, Bewertung, Behebungsfristen, Patch-Verantwortung | Defender for Cloud, Azure Update Manager, Azure Arc, JFrog Xray |
+| QS-07 | Security Monitoring & Detection | Sicherheitsprotokollierung, Angriffserkennung, SIEM-Anbindung, Security Alerting | Sentinel, Defender for Cloud |
+| QS-08 | Infrastructure as Code & Deployment | Terraform, Deployment-Identitäten, Vier-Augen-Prinzip, Pipeline Security, Drift Management | GitHub, Terraform, JFrog |
+| QS-09 | Resilience & Availability | Redundanz, Verfügbarkeitszonen, Ausfallszenarien, regionale Verfügbarkeit | Servicespezifische Redundanzfunktionen |
+| QS-10 | Tagging & Asset Management | Pflichtattribute, CMDB-Anbindung, Verantwortlichkeiten, Inventarisierung | Azure Policy, Resource Graph, CMDB |
+| QS-11 | Cost & Capacity Management | Budgetierung, Kapazitätsgrenzen, Skalierung, Kostenüberwachung | Azure Cost Management, Azure Monitor |
+| QS-12 | Data Governance | Datenlokation, Schutzbedarf, Löschung, Datenhaltung | Servicespezifische Datenhaltungsfunktionen |
+
+Die Liste ist zunächst eine vorgeschlagene Zielstruktur. Nicht jedes Thema muss zwingend ein eigenes umfangreiches Dokument werden.
+
+## 4. Beispiel: Monitoring
+
+Gerade bei Monitoring wird deutlich, warum die Trennung sinnvoll ist.
+
+### Querschnittsstandard: Monitoring & Observability
+
+Hier werden die grundlegenden Anforderungen einmalig definiert:
+
+- Zentrale Monitoring-Architektur der DZ HYP
+- Trennung zwischen Plattform- und Workload-Monitoring
+- Verwendung von Log Analytics Workspaces
+- Grundsätzliche Anforderungen an Diagnostic Settings
+- Aufbewahrungsfristen
+- Private Kommunikation über Azure Monitor Private Link Scope
+- Alarmierung und Eskalationswege
+- Abgrenzung zwischen IT-CT, Workload-Teams und SO-SEC
+- Integration in die betrieblichen Prozesse
+- Abgrenzung zum Security Monitoring
+
+Das entspricht grundsätzlich auch eurer bestehenden Architektur mit zentralen Management- und Security-Workspaces, Workload-Workspaces sowie Policy-gestützter Protokollierung. 01-Plattformuebersicht.md
+
+### Azure-Service-Steckbrief: Log Analytics Workspace
+
+Hier wird dagegen die Konfiguration des konkreten Azure-Service geregelt.
+
+| Konfigurationsgegenstand | Inhalt |
+|---|---|
+| Netzwerkzugriff | Zulässige öffentliche und private Zugriffspfade |
+| Retention | Zulässige Konfiguration unter Berücksichtigung des Monitoring-Standards |
+| Berechtigungen | Workspace- und ressourcenbezogenes Zugriffsmodell |
+| Datenhaltung | Zulässige Regionen |
+| Verschlüsselung | Zulässige Verschlüsselungsoptionen |
+| Bereitstellung | Terraform-Modul und Parameter |
+| Kostensteuerung | Daily Cap, sofern vorgesehen |
+| Eigenüberwachung | Überwachung der Funktion des Workspace selbst |
+
+### Azure-Service-Steckbrief: Blob Storage
+
+Hier wird wiederum beschrieben, **wie Blob Storage die Monitoring-Anforderungen erfüllen muss**.
+
+| Konfigurationsgegenstand | Servicespezifische Festlegung |
+|---|---|
+| Resource Logs | StorageRead, StorageWrite, StorageDelete |
+| Diagnostic Settings | Weiterleitung an den vorgesehenen Workspace |
+| Metriken | Verfügbarkeit, Latenz, Kapazität, Transaktionen |
+| Alarmierung | Relevante Fehlerzustände und Schwellwerte |
+| Security Monitoring | Integration in die vorgesehenen Sicherheitsmechanismen |
+| Referenz | QS-02 Monitoring & Observability |
+
+Damit existiert keine unnötige Redundanz. Trotzdem kann derjenige, der Blob Storage konfigurieren möchte, dem Steckbrief unmittelbar entnehmen, was er konkret umsetzen muss.
+
+## 5. Beispiel: Backup & Recovery
+
+Bei Backup ist die Trennung sogar noch wichtiger, weil nicht jeder Azure-Service über Azure Backup gesichert wird.
+
+| Service | Mögliche servicespezifische Sicherungs- und Wiederherstellungsverfahren |
+|---|---|
+| Azure Blob Storage | Soft Delete, Versionierung, Point-in-Time Restore, Azure Backup |
+| Azure Files | Snapshots, Azure Backup |
+| Azure SQL Database | Native automatisierte Backups, Point-in-Time Restore, Long-Term Retention |
+| Azure PostgreSQL | Native Backups und Point-in-Time Restore |
+| Azure Virtual Machines | Azure Backup |
+| AKS | Sicherung von Kubernetes-Ressourcen und persistenten Daten, Wiederbereitstellung über IaC und GitOps |
+| Azure Key Vault | Soft Delete, Purge Protection, gegebenenfalls Backup einzelner Objekte |
+| Azure Firewall | Wiederbereitstellung der Konfiguration über Terraform |
+
+Der Querschnittsstandard definiert das **Schutzziel und die Rahmenbedingungen**. Der Service-Steckbrief definiert das **technisch geeignete Verfahren**.
+
+Dabei darf beispielsweise Geo-Redundanz nicht automatisch mit einem Backup gleichgesetzt werden.
+
+Für die DZ HYP wäre hier noch zu klären, welche Sicherungsverfahren zentral durch IT-CT angeboten werden und welche in der Verantwortung der Workload-Teams oder bestehender On-Premises-Betriebsverfahren liegen. Die bisherige Bestandsanalyse enthält zwar Backup Vaults und Recovery Services Vaults, aber keine belastbaren Nachweise über die Backup-Policies und Wiederherstellungstests. 06-Service-Katalog-und-Produktivbetrieb.md 05-Offene-Fragen.md
+
+## 6. Einheitliche Integration in jeden Service-Steckbrief
+
+Ich würde in jedem Azure-Service-Steckbrief ein verbindliches Kapitel **„Querschnittsanforderungen“** vorsehen.
+
+Dieses Kapitel folgt immer derselben Systematik:
+
+| Querschnittsthema | Anwendbarkeit | Servicespezifische Umsetzung | Referenz |
+|---|---|---|---|
+| IAM | Ja | Entra-Authentifizierung, Managed Identity, Data-Plane-RBAC | QS-01 |
+| Monitoring | Ja | Resource Logs und definierte Metriken | QS-02 |
+| Backup & Recovery | Ja | Soft Delete und Versionierung, weitere Maßnahmen abhängig vom Schutzbedarf | QS-03 |
+| Network Security | Ja | Private Endpoint, öffentlicher Zugriff deaktiviert | QS-04 |
+| Verschlüsselung | Ja | Verschlüsselung at Rest und in Transit | QS-05 |
+| Patch Management | Nicht direkt | Infrastruktur-Patching durch Microsoft | QS-06 |
+| Security Monitoring | Ja | Defender for Storage gemäß freigegebenem Leistungsprofil | QS-07 |
+| Deployment | Ja | Bereitstellung über Terraform | QS-08 |
+| Resilienz | Ja | Zulässige Redundanzoptionen | QS-09 |
+| Tagging | Ja | Bankweiter Tagging-Standard auf unterstützter Ressourcenebene | QS-10 |
+
+*Beispielhafte Sollkonfiguration für Blob Storage, noch keine abgestimmte DZ-HYP-Vorgabe.*
+
+Dadurch wird auch sichergestellt, dass bei der Erstellung eines neuen Steckbriefs kein wesentliches Querschnittsthema vergessen wird. Nicht anwendbare Anforderungen werden ausdrücklich als solche gekennzeichnet und begründet.
+
+## 7. Grundprinzipien für die Dokumentation
+
+Ich würde fünf verbindliche Prinzipien festlegen:
+
+- **Single Source of Truth:** Jede übergreifende Anforderung wird an genau einer führenden Stelle gepflegt.
+- **Vererbung:** Jeder Azure-Service unterliegt den für ihn anwendbaren Querschnittsstandards.
+- **Konkretisierung:** Der Service-Steckbrief übersetzt übergreifende Anforderungen in konkrete technische Konfigurationsvorgaben.
+- **Eigenständige Lesbarkeit:** Ein Service-Steckbrief muss in sich schlüssig sein. Der Anwender darf nicht erst zehn weitere Dokumente lesen müssen, um einen Service korrekt zu konfigurieren.
+- **Nachweisfähigkeit:** Anforderungen sollen auf Cloud Controls, Terraform-Konfigurationen, Azure Policies oder organisatorische Kontrollen zurückführbar sein.
+
+Gerade der vierte Punkt ist aus meiner Sicht entscheidend. Eine reine Verlinkung auf die Querschnittsstandards reicht nicht aus.
+
+## 8. Verbindung zu den Cloud Controls
+
+Langfristig würde ich folgende durchgängige Systematik anstreben:
+
+```text
+Bankweite Anforderungen / DORA
+              │
+              ▼
+        Cloud Controls
+              │
+              ▼
+      Querschnittsstandard
+              │
+              ▼
+    Azure-Service-Steckbrief
+              │
+              ▼
+     Technische Umsetzung
+     ├── Terraform-Module
+     ├── Azure Policy
+     ├── Entra-Konfiguration
+     ├── GitHub-Konfiguration
+     └── Betriebliche Maßnahmen
+              │
+              ▼
+        Kontrollnachweis
+```
+
+Damit hätten wir auch eine saubere Grundlage für die Weiterentwicklung eurer Cloud Controls: Eine übergreifende Anforderung an das Berechtigungsmanagement muss nicht für jeden Azure-Service neu formuliert werden. Lediglich die technische Umsetzung unterscheidet sich.
+
+**Meine Empfehlung für eure bisherige Arbeit:** Den bereits erstellten Monitoring-Steckbrief würde ich nicht verwerfen, sondern in einen **Querschnittsstandard Monitoring & Observability** überführen. Dasselbe gilt für IAM und Backup & Recovery. Die konkreten Konfigurationsvorgaben für einzelne Azure-Produkte werden anschließend in deren Service-Steckbriefen gepflegt.
+
+Ich würde bewusst den Begriff **Querschnittsstandard** statt Querschnittsservice verwenden. Damit bleibt eindeutig, ob wir über eine verbindliche Vorgabe oder einen tatsächlich bereitgestellten und betriebenen technischen Service sprechen.
