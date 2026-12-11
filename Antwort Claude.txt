@@ -1,0 +1,223 @@
+# Entscheidungen zu F1 bis F6
+
+Deine Analyse und die daraus abgeleiteten Lösungsvorschläge sind nachvollziehbar. Ich bestätige grundsätzlich alle sechs Vorschläge mit den folgenden Konkretisierungen.
+
+## F1 – Vorrang des Modells 1.2
+
+Bestätigt.
+
+Das Modell 1.2 ist die führende Grundlage für die Weiterentwicklung des Skills. Bei Widersprüchen zwischen meinem ursprünglichen Auftrag, dem bisherigen Skill und dem Modell 1.2 hat das Modell 1.2 Vorrang.
+
+Das betrifft insbesondere:
+
+- Die zwölf Querschnittsstandards QS-01 bis QS-12.
+- Die eigenständige Dokumentebene der Querschnittsstandards.
+- Den zusätzlichen Pflichtabschnitt 7.
+- Die neuen Abschnittsüberschriften.
+- Die bedarfsabhängige Erweiterung der Sollkatalogtabellen um die Spalte „Gilt für“.
+- Die dienstbezogene Systematik und Profilzuordnung.
+
+Die Spalte „Herkunft“ soll nicht dauerhaft Bestandteil des Sollkatalogs werden. Die Herkunft und Überführung bestehender Kennungen werden in einer separaten Umsetzungstabelle nachvollziehbar dokumentiert.
+
+Unterscheide zwischen der methodischen Grundlage für die Entwicklung des Skills und der fachlichen Verbindlichkeit des Modells innerhalb der Bank.
+
+Das Modell 1.2 ist für die Entwicklung des Skills maßgeblich. Dadurch werden jedoch weder das Modell selbst noch die vorgeschlagene Dienstliste, die Kürzel oder die enthaltenen fachlichen Standards automatisch bankintern freigegeben.
+
+## F2 – Gemischter Dokumentbestand während der Überführung
+
+Bestätigt.
+
+Der neue Skill muss während der Übergangsphase alle drei Dokumentarten unterstützen:
+
+- Bestehende Familiensteckbriefe.
+- Neue Dienststeckbriefe.
+- Neue Querschnittsstandards.
+
+Die bestehenden Familiensteckbriefe sind weiterhin Bestandteil der Querverweisprüfung, der Harmonisierung und der Statusberichterstattung.
+
+Dabei gelten für die formale Prüfung der bestehenden Familiensteckbriefe weiterhin die für ihren Dokumenttyp vorgesehenen bisherigen Regeln. Ein bestehender Familiensteckbrief darf nicht allein deshalb einen Fehler erhalten, weil er die neue Struktur eines Dienststeckbriefs noch nicht erfüllt.
+
+Fachliche Widersprüche zwischen bestehenden und neuen Dokumenten sollen dagegen weiterhin erkannt werden.
+
+Berücksichtige insbesondere folgende Anforderungen:
+
+- Neue Familiensteckbriefe werden nicht mehr erstellt.
+- Bestehende Familiensteckbriefe dürfen bei Bedarf fortgeschrieben werden, sofern sie weiterhin einen gültigen Geltungsbereich besitzen.
+- Bereits überführte Anforderungen dürfen nicht gleichzeitig in unterschiedlichen Fassungen verbindlich gelten.
+- Noch nicht überführte Anforderungen behalten ihren bisherigen Geltungsbereich.
+- Ein alter Steckbrief darf erst vollständig abgelöst werden, wenn sämtliche weiterhin erforderlichen Vorgaben nachvollziehbar überführt wurden.
+- Die Umstellung erfolgt nicht automatisch durch das Vorhandensein eines neuen Dokuments.
+- Alte Kennungen und Verweise müssen auch nach der Archivierung eines Familiensteckbriefs auflösbar bleiben.
+
+Der Skill muss daher zwischen dem Vorhandensein eines Dokuments, seinem Bearbeitungsstand, seiner fachlichen Gültigkeit und seinem Migrationsstatus unterscheiden können.
+
+## F3 – Archivierung des bisherigen Skills
+
+Bestätigt.
+
+Der bestehende Skill `servicebrief` bleibt vollständig und unverändert als Archiv im Arbeitsverzeichnis erhalten.
+
+Der neue Skill `servicebrief-v2` wird zunächst ausschließlich lokal entwickelt und getestet.
+
+Im späteren Marketplace darf nur der neue Skill für die entsprechenden Benutzeranfragen aktiv sein. Eine parallele Auslösung beider Skills ist zu vermeiden.
+
+Änderungen am Marketplace-Repository erfolgen erst nach meiner ausdrücklichen Freigabe und über den vorgesehenen Pull-Request-Prozess mit Ticketnummer.
+
+Die bisherige Version einschließlich ihrer Referenzdateien und Skripte muss weiterhin vollständig nachvollziehbar und bei Bedarf wiederherstellbar bleiben.
+
+## F4 – Dienstregister
+
+Bestätigt.
+
+Verwende JSON als maschinenlesbares Format ohne zusätzliche externe Abhängigkeiten.
+
+Ablage:
+
+`$DZHYP_SERVICEBRIEF_ROOT\Dienstregister.json`
+
+Das Register soll die führende technische Arbeitsgrundlage für den Skill und seine Prüfskripte sein.
+
+Ergänze eine dokumentierte Struktur und eine automatisierte Validierung des Registers.
+
+Die Validierung soll insbesondere prüfen:
+
+- Vorhandensein der Pflichtfelder.
+- Zulässige Feldwerte.
+- Eindeutigkeit der Dienst-IDs.
+- Eindeutigkeit der Kürzel.
+- Zulässige Dokumenttypen.
+- Gültigkeit der Servicefamilienzuordnung.
+- Gültigkeit der referenzierten Dienste.
+- Gültigkeit der referenzierten Querschnittsstandards.
+- Gültigkeit der Leistungsprofilzuordnungen.
+- Konsistenz des Migrationsstatus.
+- Konsistenz der Zuordnung gemeinsam genutzter Ressourcen.
+
+Das Register soll nicht unnötig mit Informationen angereichert werden, die bereits an einer anderen führenden Stelle gepflegt werden.
+
+Insbesondere dürfen die vollständigen Sollwerte der Steckbriefe nicht zusätzlich im Dienstregister gepflegt werden.
+
+Vermeide Doppelpflege. Das Register beschreibt die Struktur und die Beziehungen der Dokumentlandschaft, nicht deren vollständigen fachlichen Inhalt.
+
+Prüfe, welche Informationen aus den Steckbriefen automatisiert abgeleitet werden können und deshalb nicht separat im Register gepflegt werden müssen.
+
+## F5 – Testmuster und Qualitätssicherung
+
+Bestätigt.
+
+Verwende kleine, künstliche und reproduzierbare Testdokumente.
+
+Für jede Dokumentart soll mindestens ein vollständig gültiges Referenzmuster vorhanden sein. Ergänze Negativtests, die gezielt einzelne Regelverletzungen enthalten.
+
+Zusätzlich zu den isolierten Einzelprüfungen benötige ich Integrationstests, die das Zusammenspiel mehrerer Dokumente überprüfen.
+
+Diese sollen insbesondere folgende Szenarien abdecken:
+
+- Gemischter Bestand aus Familiensteckbriefen, Dienststeckbriefen und Querschnittsstandards.
+- Gültige und ungültige Verweise zwischen unterschiedlichen Dokumentarten.
+- Verweise auf noch nicht erstellte Dokumente.
+- Verweise auf archivierte Familiensteckbriefe.
+- Auflösung migrierter Kennungen.
+- Überführung einer alten Kennung auf mehrere neue Kennungen.
+- Doppelte Kennungen.
+- Unbekannte Dienstkürzel.
+- Fehlende Querschnittsstandards.
+- Fehlende oder fehlerhafte Zuordnungen in Abschnitt 7.
+- Widersprüchliche Anforderungen an gemeinsam genutzte Ressourcen, soweit diese maschinell erkennbar sind.
+- Korrekte Statusberichterstattung während einer teilweise abgeschlossenen Migration.
+
+Die vorhandenen Prüfungen sind als Regressionstests zu berücksichtigen. Keine bisher unterstützte Prüfung darf unbeabsichtigt verloren gehen.
+
+Die echten Steckbriefe sollen keine festen Test-Fixtures werden. Sie können jedoch zusätzlich für einen lesenden Regressionstest und zur Validierung der Kompatibilität mit dem tatsächlichen Bestand verwendet werden.
+
+Die produktiven Dokumente dürfen dabei nicht verändert werden.
+
+Unterscheide in der Ergebnisdarstellung klar zwischen mechanisch bestandenen Prüfungen und fachlich noch nicht bewerteten Sachverhalten.
+
+## F6 – Kürzel und Kennungen
+
+Bestätigt.
+
+Die bisherige Beschränkung auf genau drei Großbuchstaben entfällt.
+
+Verwende ein Kürzel mit zwei bis sechs Zeichen. Das erste Zeichen muss ein Großbuchstabe sein. Ab dem zweiten Zeichen sind Großbuchstaben und Ziffern zulässig.
+
+Die laufende Nummer besteht wie bisher aus zwei beziehungsweise drei Ziffern.
+
+Die Prüfung erfolgt zweistufig:
+
+1. Syntaktische Prüfung des Kennungsformats.
+2. Prüfung des Kürzels gegen das führende Register und den zugehörigen Dokumenttyp.
+
+Die syntaktische Gültigkeit einer Kennung allein reicht nicht aus.
+
+Berücksichtige weiterhin die bisherigen Kennungen der Familiensteckbriefe. Diese dürfen durch die Einführung der neuen Systematik weder ungültig werden noch erneut vergeben werden.
+
+Bei den Querschnittsstandards ist zusätzlich zwischen der Identifikation des Dokuments und der Identifikation einer einzelnen Vorgabe innerhalb dieses Dokuments zu unterscheiden.
+
+Beispielsweise bezeichnet `QS-02` zunächst einen Querschnittsstandard. Enthält dieser Standard mehrere einzeln referenzierbare Anforderungen, benötigen diese einen eigenen eindeutigen Kennungsraum.
+
+Entwickle hierfür eine konsistente Systematik, die eine Verwechslung zwischen Dokument-ID und Anforderungskennung ausschließt.
+
+Alle Kennungen müssen dauerhaft stabil bleiben. Umbenennungen eines Dienstes, Änderungen der Servicefamilienzuordnung oder Verschiebungen von Dokumenten dürfen keine Neuvergabe bestehender Kennungen verursachen.
+
+## Übergreifende Anforderungen für die weitere Entwicklung
+
+Neben den bisherigen Festlegungen sind mir folgende Grundsätze wichtig.
+
+### 1. Der Skill muss wartbar bleiben
+
+Vermeide unnötige Komplexität, zusätzliche Abhängigkeiten und redundante Arbeitsdateien.
+
+Informationen und Regeln sollen jeweils genau eine führende Quelle besitzen.
+
+Nutze bestehende Mechanismen, sofern diese weiterhin geeignet sind. Entwickle neue Mechanismen nur dort, wo der neue Zuschnitt dies tatsächlich erfordert.
+
+### 2. Die Steckbriefe müssen in sich schlüssig sein
+
+Die vollständige und eigenständige Nutzbarkeit eines Steckbriefs hat weiterhin hohe Priorität.
+
+Ein Steckbrief soll sämtliche dienstspezifischen Anforderungen enthalten, die ein Workload-Team oder der Plattformbetrieb für die sichere Nutzung, Konfiguration und den Betrieb des Dienstes benötigt.
+
+Die Querschnittsstandards dürfen nicht dazu führen, dass der Leser die erforderlichen Anforderungen erst aus zahlreichen weiteren Dokumenten zusammensuchen muss.
+
+### 3. Querchecks sind mehr als eine Verweisprüfung
+
+Die Prüfung eines gültigen Verweises allein ist nicht ausreichend.
+
+Es muss zusätzlich geprüft werden, ob die referenzierte Vorgabe tatsächlich vorhanden, fachlich relevant, vollständig übernommen und widerspruchsfrei umgesetzt ist.
+
+Das betrifft sowohl die Beziehungen zwischen Dokumenten als auch die Konsistenz innerhalb eines einzelnen Steckbriefs.
+
+Ein Sollwert, der im Sollkatalog verbindlich festgelegt wurde, muss mit dem Betriebsmodell, der Wiederherstellung, den Zuständigkeiten, den Querschnittsanforderungen und dem Bestandsabgleich vereinbar sein.
+
+### 4. Mechanische und fachliche Prüfungen bleiben getrennt
+
+Automatisiere alles, was eindeutig und reproduzierbar geprüft werden kann.
+
+Versuche jedoch nicht, komplexe fachliche Zusammenhänge ausschließlich über reguläre Ausdrücke oder einfache Textvergleiche zu bewerten.
+
+Wo eine fachliche Bewertung erforderlich ist, soll der Skill einen entsprechenden Prüfauftrag enthalten und das Ergebnis nachvollziehbar dokumentieren.
+
+### 5. Technische Entscheidungen darfst du selbst treffen
+
+Du kannst technische Implementierungsentscheidungen eigenständig treffen, sofern sie keine fachlichen Festlegungen verändern.
+
+Das betrifft insbesondere:
+
+- Interne Datenstrukturen.
+- Aufbau und Wiederverwendung von Skriptfunktionen.
+- Dateiformate.
+- Validierungsmechanismen.
+- Testarchitektur.
+- Fehlerbehandlung.
+- Parser und reguläre Ausdrücke.
+- Aufbau der maschinenlesbaren Prüfergebnisse.
+
+Dokumentiere wesentliche Entscheidungen kurz und nachvollziehbar.
+
+Eine Rückfrage ist insbesondere dann erforderlich, wenn eine Entscheidung Auswirkungen auf die fachliche Verbindlichkeit, die Dokumentationssystematik, die Verantwortlichkeiten, bestehende Anforderungen, den Geltungsbereich oder die Architektur der DZ HYP hat.
+
+Bündele solche Fragen nach Möglichkeit und vermeide Rückfragen zu rein technischen Implementierungsdetails.
+
+Setze die Analyse und Entwicklung auf dieser Grundlage fort. Die bisherige Qualität des Skills soll mindestens erhalten bleiben.
