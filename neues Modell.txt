@@ -1,0 +1,105 @@
+Ja, „Azure Storage“ ist für euren Steckbrief zu grob. Auf dem Foto stehen sogar zwei unterschiedliche Ebenen: links „Azure Storage“, rechts die konkrete Ressource „Azure Storage Account“ mit `Microsoft.Storage/storageAccounts`.
+
+Ein Storage Account kann mehrere Speicherdienste bereitstellen. Der Ressourcentyp allein bestimmt deshalb noch nicht sinnvoll, welchen Umfang ein Steckbrief haben sollte. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview?utm_source=chatgpt.com)
+
+Ich würde eure Regel so formulieren:
+
+> Ein Steckbrief beschreibt einen eingesetzten Azure-Dienst mit seinem freigegebenen Konfigurationsumfang. Technisch wesentlich unterschiedliche Nutzungsarten erhalten getrennte Steckbriefe oder ausdrücklich abgegrenzte Profile.
+
+Der Sollkatalog bleibt dabei das zentrale Element.
+
+**Für Storage würde ich konkret so aufteilen:**
+
+| Steckbrief | Abgrenzung |
+| --- | --- |
+| Azure Blob Storage | Objektspeicherung mit den dafür geltenden Zugriffs-, Schutz-, Protokollierungs- und Wiederherstellungsvorgaben |
+| Azure Files | Dateifreigaben. SMB und NFS nur als ausdrücklich freigegebene, getrennt beschriebene Profile |
+| Azure Data Lake Storage Gen2 | Eigener Steckbrief, sofern genutzt, mit hierarchischem Namensraum und den dafür geltenden Berechtigungs- und Schutzvorgaben |
+| Azure Queue Storage | Eigener Steckbrief, sofern genutzt |
+| Azure Table Storage | Eigener Steckbrief, sofern genutzt |
+
+ADLS Gen2 ist technisch eine Erweiterung von Blob Storage und kein eigener Kontotyp. Für eure Dokumentation kann ein eigener Steckbrief trotzdem sinnvoll sein, weil sich der Konfigurationsumfang wesentlich unterscheidet. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction?utm_source=chatgpt.com)
+
+Die gemeinsamen Einstellungen des Storage Accounts würden in den jeweiligen Steckbriefen wiederholt. Jeder muss allein verständlich bleiben. Werden mehrere Speicherdienste im selben Konto betrieben, müssen ihre Anforderungen an die gemeinsamen Kontoeinstellungen miteinander vereinbar sein.
+
+Aus den 24 Einträgen auf deinem Foto würde ich zunächst folgende Struktur ableiten. Das ist ein Vorschlag für den Zuschnitt. Die tatsächlich verwendeten SKUs, APIs und Hostingmodelle sind aus dem Foto noch nicht erkennbar.
+
+| Eintrag auf dem Foto | Vorgeschlagener Zuschnitt |
+| --- | --- |
+| Azure AI Foundry | Eigener Steckbrief. Genutzte Plattformfunktionen, Projekte, Modellbereitstellungen und Agenten ausdrücklich abgrenzen |
+| Azure AI Search | Eigener Steckbrief |
+| Azure Compute Gallery | Eigener Steckbrief als zentraler Plattformdienst |
+| Azure Container Apps | Eigener Steckbrief. Vorgaben für die gemeinsame Umgebung und für einzelne Apps getrennt ausweisen |
+| Azure Container Registry | Eigener Steckbrief |
+| Azure Cosmos DB | Tatsächlich verwendete API und Betriebsvariante im Steckbrief benennen. Wesentlich unterschiedliche Varianten getrennt behandeln |
+| Azure Database for MySQL | Eigener Steckbrief für das verwendete Bereitstellungsmodell |
+| Azure Database for PostgreSQL | Eigener Steckbrief für das verwendete Bereitstellungsmodell |
+| Azure Databricks | Eigener Steckbrief mit klar abgegrenzten freigegebenen Betriebsprofilen |
+| Azure DNS | Aufteilung in Public DNS und Private DNS. DNS Private Resolver zusätzlich, sofern eingesetzt |
+| Azure Document Intelligence | Eigener Steckbrief |
+| Azure Firewall | Eigener Steckbrief einschließlich der zugehörigen Firewall Policies |
+| Azure Function | Steckbrief „Azure Functions“. Verwendete Hostingmodelle ausdrücklich festlegen |
+| Azure Grounding with Bing | Eigener kurzer Steckbrief für Nutzung, Anbindung und Datenweitergabe |
+| Azure Key Vault | Eigener Steckbrief mit getrennten Abschnitten für Secrets, Keys und Certificates |
+| Azure Kubernetes Service | Eigener Steckbrief einschließlich Node Pools und verbindlicher Clusterfunktionen |
+| Azure Logic App | Standard und Consumption getrennt beschreiben, sofern beide genutzt werden |
+| Azure Managed Grafana | Eigener Steckbrief als zentraler Plattformdienst |
+| Azure Storage | Aufteilung wie oben beschrieben |
+| Azure Virtual Desktop | Eigener Steckbrief einschließlich der angebotenen Host-Pool-Profile |
+| Azure Virtual Machine | Eigener Steckbrief. Windows und Linux mit ausdrücklich getrennten Anforderungen |
+| Azure Virtual Network | Eigener Steckbrief als zentraler Plattformdienst einschließlich Subnetzen und zulässiger Anbindungen |
+| Defender for Cloud | Zentraler Steckbrief für Konfiguration und freigegebene Schutzpläne. Servicespezifische Anforderungen zusätzlich in den betroffenen Dienststeckbriefen |
+| Microsoft Sentinel | Eigener Steckbrief als zentraler Plattformdienst |
+
+Die Unterscheidungen sind beispielsweise bei DNS und Logic Apps technisch relevant: Public und Private DNS erfüllen unterschiedliche Aufgaben. Logic Apps Standard und Consumption besitzen unterschiedliche Hosting- und Ressourcenmodelle. Bei Container Apps ist zusätzlich die gemeinsame Umgebung von den darin betriebenen Apps zu unterscheiden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/dns/dns-overview?utm_source=chatgpt.com)
+
+Bei Grounding with Bing würde ich trotz der Einbindung in einen KI-Dienst einen eigenen kurzen Steckbrief vorsehen. Microsoft beschreibt dafür eine eigene Ressource, die mit dem Agenten verbunden wird. Eure Nutzungs- und Datenvorgaben sollten deshalb ausdrücklich auffindbar sein. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/foundry-classic/agents/how-to/tools-classic/bing-grounding?utm_source=chatgpt.com)
+
+**Die Bestellbarkeit würde ich vollständig von dieser Einteilung trennen.**
+
+Ein Virtual Network benötigt genauso verbindliche Konfigurationsstandards, wenn es ausschließlich von der Plattform bereitgestellt wird. Im Kopf des Steckbriefs steht dann beispielsweise:
+
+> Nutzungsform: zentraler Plattformdienst. Bereitstellung im Rahmen der Workload-Umgebung.
+
+Für Netzwerk würde ich zwei Dinge erhalten:
+
+- Das Plattformkonzept erklärt das Zusammenspiel von Hub, Spokes, Routing, Firewall und DNS.
+- Die einzelnen Steckbriefe definieren die Konfiguration der eingesetzten Dienste und Ressourcenarten.
+
+Subnetze können im VNet-Steckbrief enthalten sein. Für Network Security Groups und Route Tables würde ich jeweils einen kurzen eigenen Sollkatalog vorsehen, wenn sie eigenständig verwaltet und geprüft werden. Dafür braucht es keine umfangreiche Produktbeschreibung mit Bestellung und Serviceversprechen.
+
+Beim WAF-Beispiel würde ich eine Präzisierung vornehmen: WAF gibt es sowohl für Application Gateway als auch für Azure Front Door. Die Einstellungen liegen in zugeordneten WAF Policies. Für euren Einstieg würde ich die jeweils verbindliche WAF-Konfiguration im zugehörigen Dienststeckbrief beschreiben. [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/policy-overview?utm_source=chatgpt.com)
+
+Für die Vorlage schlage ich einen kurzen Kopf und vier Kapitel vor:
+
+| Bestandteil | Inhalt |
+| --- | --- |
+| Kopf: Dienst und Geltungsbereich | Dienstname, Zweck, freigegebene Varianten, erfasste Ressourcen und Funktionen, Nutzungsform, Abhängigkeiten, Freigabestatus und Dokumentversion |
+| 1. Sollkatalog | Verbindliche Konfiguration für Bereitstellung, Netzwerk, Identitäten, Verschlüsselung, Datenschutz, Protokollierung, Überwachung, Sicherung und Lifecycle |
+| 2. Betrieb, Verfügbarkeit und Wiederherstellung | Unterstützte Ausfallszenarien, Wiederherstellungsverfahren, Voraussetzungen, Leistungsgrenzen und belegte technische Wiederherstellungswerte |
+| 3. Anforderungen an Workload-Teams | Benötigte Angaben, selbst umzusetzende Einstellungen, Anwendungsanforderungen und erforderliche Nachweise |
+| 4. Umsetzung und Kontrollnachweise | Zuordnung zu Cloud Controls, Umsetzung über Terraform beziehungsweise andere Verfahren, technische Prüfung und Behandlung von Abweichungen |
+
+Im Sollkatalog würde ich jede Vorgabe einzeln und mit stabiler ID führen. Ein vereinfachter Beispielauszug für Blob Storage:
+
+| ID | Geltung | Einstellung | Vorgeschlagener Sollwert |
+| --- | --- | --- | --- |
+| BLOB-001 | Alle freigegebenen Profile | Öffentlicher Netzwerkzugriff | `publicNetworkAccess=Disabled` |
+| BLOB-002 | Alle freigegebenen Profile | Anonymer Blob-Zugriff | `allowBlobPublicAccess=false` |
+| BLOB-003 | Anwendungszugriffe | Authentisierung | Microsoft Entra ID, bevorzugt über Managed Identity |
+| BLOB-004 | Datenzugriffsprotokollierung | Protokollkategorien | `StorageRead`, `StorageWrite`, `StorageDelete` an das festgelegte zentrale Ziel |
+
+Zu jeder ID werden anschließend die zugehörigen Cloud-Control-IDs, der Umsetzungsweg und der Prüfnachweis hinterlegt. So kann derselbe Sollkatalog für Menschen lesbar sein und später automatisiert ausgewertet werden.
+
+Die Querschnittsvorgaben würde ich behalten, aber klar von den technischen Dienststeckbriefen unterscheiden. Beispielsweise sind allgemeine Vorgaben zur Protokollierung etwas anderes als der Steckbrief für Azure Monitor. Der Blob-Steckbrief enthält trotzdem konkret, welche Logs wohin und wie lange gespeichert werden müssen. Die Querschnittsvorgabe liefert dafür die gemeinsame Grundlage und weiterführende Verfahren.
+
+RTO und RPO würde ich nicht pauschal entfernen. Ihre Anwendung hängt vom Dienst ab:
+
+| Dienst beziehungsweise Gegenstand | Sinnvolle Darstellung |
+| --- | --- |
+| Datenhaltender Dienst | Erreichbare Wiederherstellungspunkte, Sicherungsintervalle, Wiederherstellungsdauer und Grenzen |
+| Zustandsloser Dienst | Wiederbereitstellung aus Code und Konfiguration einschließlich der benötigten Abhängigkeiten |
+| Netzwerkkomponente | Wiederaufbau beziehungsweise Wiederherstellung der Konfiguration. Ein RPO für fachliche Daten ist hier regelmäßig nicht anwendbar |
+| Gesamter Workload | Fachliches RTO und RPO bleiben Anforderungen des Workloads. Sie ergeben sich nicht automatisch aus einem einzelnen Azure-Dienst |
+
+Damit bleibt dein bisheriger Ansatz weitgehend nutzbar: Die bisherigen Sammelsteckbriefe werden fachlich aufgeteilt, der Sollkatalog bleibt erhalten und zentrale Plattformdienste bekommen dieselbe verbindliche Dokumentation wie direkt von Workloads genutzte Dienste.
