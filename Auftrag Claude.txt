@@ -1,0 +1,105 @@
+# Inventur und Validierung der zukünftigen Steckbriefstruktur
+
+Bevor das initiale Dienstregister verbindlich aufgebaut wird, ist eine vollständige Inventur der tatsächlich eingesetzten Azure-Dienste der DZ HYP durchzuführen.
+
+Die bisherige Liste mit 24 Cloud Services aus dem bereitgestellten Foto ist vollständig als organisatorische Referenzliste zu übernehmen und gegen den aktuellen technischen Azure-Bestand zu validieren.
+
+Diese Liste darf weder ungeprüft als vollständiges Dienstinventar übernommen noch durch eine ausschließlich ressourcentypbasierte Liste ersetzt werden.
+
+## Vorgehen
+
+1. Erfasse alle 24 Cloud Services aus der bereitgestellten Serviceübersicht.
+2. Ermittle den aktuellen technischen Azure-Bestand über alle relevanten Subscriptions.
+3. Berücksichtige vorhandene Erhebungen, deren Aktualität und Aussagekraft.
+4. Differenziere die Ressourcen nach Ressourcentyp, Kind, SKU, Konfiguration und tatsächlich genutzter Funktion.
+5. Berücksichtige Unterressourcen und Data-Plane-Konfigurationen, soweit diese für die Identifikation eines Dienstes erforderlich sind.
+6. Gleiche die Ergebnisse mit den vorhandenen Terraform-Modulen und Workload-Repositories ab.
+7. Ermittle Abweichungen zwischen organisatorischer Serviceübersicht und technischem Bestand.
+8. Klassifiziere jeden Gegenstand anhand des Steckbriefmodells 1.2.
+9. Identifiziere gemeinsam genutzte Ressourcen und technische Abhängigkeiten.
+10. Leite daraus einen Vorschlag für das initiale Dienstregister ab.
+
+## Klassifizierung
+
+Jeder identifizierte Gegenstand ist einer der folgenden Kategorien zuzuordnen:
+
+- Eigenständiger technischer Servicesteckbrief.
+- Leistungsprofil innerhalb eines Servicesteckbriefs.
+- Untergeordnete Komponente.
+- Gemeinsam genutzte technische Ressource.
+- Querschnittsstandard.
+- Externe technische Abhängigkeit.
+- Außerhalb des Geltungsbereichs.
+- Noch zu entscheidender Dokumentationszuschnitt.
+
+Die bisherigen Servicefamilien dienen ausschließlich als Gruppierungsmerkmal und als Grundlage für die Migration.
+
+Die zwölf Querschnittsstandards werden aus Modell 1.2 übernommen.
+
+## Besondere Prüfaufträge
+
+Prüfe insbesondere die tatsächliche Nutzung folgender Dienste und Funktionen:
+
+- Azure Blob Storage.
+- Azure Files einschließlich SMB und NFS.
+- Azure Data Lake Storage Gen2.
+- Azure Queue Storage.
+- Azure Table Storage.
+- Azure Cosmos DB.
+- Azure Functions.
+- Azure AI Services und deren konkrete Dienstfunktionen.
+- Azure Monitor Workspace und Managed Prometheus.
+- Azure Machine Learning.
+- Azure Bastion.
+- Azure Network Security Perimeter.
+
+Prüfe außerdem Dienste, die nicht in der Liste der 24 Cloud Services enthalten sind, aber im technischen Inventar erscheinen.
+
+Besondere Aufmerksamkeit ist Azure Arc, Application Gateway, ExpressRoute, Azure SQL Database, Azure Backup, Azure Monitor, Log Analytics, Application Insights und den zentralen Netzwerkkomponenten zu widmen.
+
+## Nutzungsstatus
+
+Unterscheide mindestens folgende Sachverhalte:
+
+- Produktiv genutzt.
+- Ausschließlich nicht produktiv genutzt.
+- Technisch vorhanden, tatsächliche Nutzung nicht belegt.
+- Zur Nutzung vorgesehen, aber noch nicht bereitgestellt.
+- Im organisatorischen Servicekatalog vorhanden, technisch nicht nachgewiesen.
+- Nicht genutzt.
+- Nicht ausreichend erhebbar.
+
+Der Nutzungsstatus ist getrennt von der fachlichen Freigabe des Dienstes zu führen.
+
+Die Existenz einer Private DNS Zone, eines Terraform-Moduls, eines Resource Providers oder einer Azure Policy belegt nicht automatisch die tatsächliche Nutzung des zugehörigen Dienstes.
+
+## Erwartetes Ergebnis
+
+Erstelle eine vollständige Abgleichmatrix mit mindestens folgenden Informationen:
+
+| Feld | Inhalt |
+|---|---|
+| Dienst | Offizieller Produktname |
+| Serviceübersicht | Zuordnung zu den 24 vorhandenen Cloud Services |
+| Ressourcenart | Zugehörige Azure-Ressourcentypen |
+| Nutzung | Tatsächlich identifizierte Funktionen und Profile |
+| Bestand | Ressourcenanzahl insgesamt und produktiv, soweit erhebbar |
+| Nachweis | Quelle und Erhebungsdatum |
+| Nutzungsstatus | Ergebnis der Erhebung |
+| Geltungsbereich | Einordnung in den DZ-HYP-Servicekatalog |
+| Dokumentationsart | Steckbrief, Profil, Komponente oder andere Zuordnung |
+| Führendes Dokument | Vorgesehener Regelungsort |
+| Servicefamilie | Übergeordnetes Gruppierungsmerkmal |
+| Kürzel | Vorschlag für ein eindeutiges Kürzel |
+| Abhängigkeiten | Technische und fachliche Abhängigkeiten |
+| Offene Entscheidung | Noch zu klärende Sachverhalte |
+
+Für jeden Eintrag aus der bisherigen Liste und jeden relevanten Gegenstand aus dem technischen Inventar muss eine nachvollziehbare Zuordnung vorhanden sein.
+
+Kein Gegenstand darf ohne Bewertung entfallen.
+
+Leite aus der Abgleichmatrix die vollständige vorgeschlagene Zielstruktur des Cloud-Servicekatalogs ab.
+
+Lege die Inventur, die Abweichungen und die vorgeschlagene Dokumentlandschaft zur Abstimmung vor, bevor das Dienstregister als fachlich bestätigte Grundlage verwendet wird.
+
+Die technische Entwicklung des Skills kann auf Basis eines vorläufigen Registers erfolgen. Die produktive Erstellung und Migration von Steckbriefen setzt jedoch einen abgestimmten Dokumentationszuschnitt voraus.
