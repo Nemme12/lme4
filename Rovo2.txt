@@ -1,0 +1,129 @@
+Erstelle ein vollständiges hierarchisches Architekturdiagramm für den Cloud-Servicekatalog der DZ HYP.
+
+Das Diagramm beschreibt die zukünftige Dokumentationsstruktur der technischen Cloud-Dienste. Jeder eigenständige Steckbrief wird als eigener Kasten dargestellt. Enthaltene technische Komponenten werden innerhalb des jeweiligen Kastens aufgeführt.
+
+### Oberste Ebene
+
+Cloud-Servicekatalog
+
+### Querschnittsfunktionen
+
+**Monitoring & Observability – Querschnittssteckbrief**
+
+Untergeordnete Dienststeckbriefe:
+
+- Azure Monitor
+  - Enthält Azure Monitor Agent
+  - Enthält Data Collection Rules
+  - Enthält Data Collection Endpoints
+  - Enthält Alerting und Action Groups
+- Log Analytics Workspace
+- Application Insights
+- Azure Managed Grafana
+- Azure Monitor Private Link Scope
+- Microsoft Sentinel
+- Microsoft Defender for Cloud
+
+**Identitäts- und Rechtemanagement (IRM) – Querschnittssteckbrief**
+
+Untergeordnete Dienststeckbriefe:
+
+- Microsoft Entra ID
+- Azure Role-Based Access Control
+- Azure Managed Identities
+- Privileged Identity Management
+
+**Backup & Recovery – Querschnittssteckbrief**
+
+Untergeordnete Dienststeckbriefe:
+
+- Recovery Services Vault
+- Backup Vault
+- Restore Point Collections
+
+### Weitere technische Dienststeckbriefe
+
+Die nachfolgenden Dienste befinden sich auf derselben fachlichen Ebene. Die Zwischenüberschriften dienen ausschließlich der optischen Anordnung und stellen keine Servicefamilien oder zusätzlichen Dokumentationsebenen dar.
+
+**Netzwerk und Konnektivität**
+
+- Azure Virtual Network
+  - Enthält Subnets
+  - Enthält Network Security Groups
+  - Enthält Route Tables
+  - Enthält VNet Peering
+- Azure Firewall inklusive Firewall Policies
+- Application Gateway inklusive Web Application Firewall und WAF Policies
+- Private Endpoints
+- Private DNS
+- DNS Private Resolver
+- ExpressRoute
+- Load Balancer
+- Public IP
+
+**Compute und Hybrid**
+
+- Azure Virtual Machines
+- Managed Disks
+- Azure Compute Gallery
+- Virtual Machine Scale Sets
+- Azure Arc-enabled Servers
+
+**Kubernetes und Container**
+
+- Azure Kubernetes Service
+  - Untergeordneter eigenständiger Steckbrief: AKS Node Pools
+  - Untergeordneter eigenständiger Steckbrief: AKS Cluster Services
+- Azure Container Registry
+- Azure Container Apps inklusive Container Apps Environment
+
+**Storage und Datenbanken**
+
+- Azure Blob Storage
+- Azure Files
+- Azure Data Lake Storage Gen2
+- Azure SQL Database / SQL Server
+- Azure Database for PostgreSQL
+- Azure Database for MySQL
+- Azure Databricks
+- Microsoft Fabric
+- Azure File Sync
+
+**Artificial Intelligence und Analytics**
+
+- Azure AI Services inklusive Document Intelligence und Content Safety
+- Azure AI Foundry
+- Azure AI Search
+- Grounding with Bing Search
+
+**Weitere Plattformdienste**
+
+- Azure Key Vault
+- Azure Logic Apps
+- Azure App Service / Web Apps
+- GitHub
+- Terraform State Backends
+- Deployment Identities
+- JFrog Artifactory
+
+### Gestaltungsanforderungen
+
+- Professionelles IT-Architekturdiagramm im Querformat
+- Cloud-Servicekatalog an oberster Stelle
+- Querschnittsfunktionen im oberen Bereich
+- Technische Dienststeckbriefe im unteren Bereich
+- Dunkelblau für die Katalogebene
+- Petrol für die Querschnittssteckbriefe
+- Hellblau für eigenständige Dienststeckbriefe
+- Enthaltene Komponenten als Stichpunkte innerhalb eines Steckbriefkastens
+- Eigenständige untergeordnete Steckbriefe als separate Kästen mit Verbindungslinien
+- Keine zusätzlichen Servicefamilien
+- Keine nicht aufgeführten Dienste ergänzen
+- Keine offenen oder perspektivischen Dienste ergänzen
+
+Gesamtumfang der Darstellung:
+
+- 3 Querschnittssteckbriefe
+- 14 technische Dienststeckbriefe unterhalb der Querschnittsfunktionen
+- 39 weitere technische Dienststeckbriefe
+- Insgesamt 56 Steckbriefe

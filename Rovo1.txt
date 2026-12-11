@@ -1,0 +1,41 @@
+Erstelle ein übersichtliches hierarchisches Architekturdiagramm für den Cloud-Servicekatalog der DZ HYP.
+
+Die Darstellung soll sich auf die Dokumentationsstruktur und die Anzahl der benötigten Steckbriefe beschränken.
+
+Oberste Ebene:
+
+- Cloud-Servicekatalog
+
+Zweite Ebene:
+
+- Querschnittsfunktionen
+- Weitere technische Dienste
+
+Unterhalb der Querschnittsfunktionen werden drei eigenständige Querschnittssteckbriefe dargestellt:
+
+- Monitoring & Observability
+  - 7 technische Dienststeckbriefe
+- Identitäts- und Rechtemanagement (IRM)
+  - 4 technische Dienststeckbriefe
+- Backup & Recovery
+  - 3 technische Dienststeckbriefe
+
+Unterhalb der weiteren technischen Dienste wird ausschließlich die Anzahl dargestellt:
+
+- 39 technische Dienststeckbriefe
+
+Hebe die Gesamtzahl hervor:
+
+56 Steckbriefe, davon 3 Querschnittssteckbriefe und 53 technische Dienststeckbriefe.
+
+Gestaltungsanforderungen:
+
+- Hierarchische Darstellung von oben nach unten
+- Professionelles Architekturdiagramm im Querformat
+- Dunkelblau für den Cloud-Servicekatalog
+- Petrol für die Querschnittssteckbriefe
+- Hellblau für die Anzahl der technischen Dienststeckbriefe
+- Keine einzelnen technischen Dienste aufführen
+- Keine Servicefamilien darstellen
+- Keine zusätzlichen Erläuterungen innerhalb des Diagramms
+- Gleichmäßige Abstände und symmetrische Anordnung
