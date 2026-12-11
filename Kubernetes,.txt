@@ -1,0 +1,184 @@
+Ich habe den Kubernetes-Steckbrief, Fassung 1.0, bis einschließlich Abschnitt 4 geprüft. Das Zuständigkeitsmodell zwischen SO-SEC und IT-CT bleibt offen.
+
+Die wesentlichen Themen sind enthalten. Überarbeiten würde ich vor allem die Aussagen zu administrativen Zugangswegen, zur Durchsetzung im Cluster und zur Wiederherstellung. Einige Formulierungen beschreiben technische Grenzen falsch oder versprechen mehr, als die genannten Einstellungen sicherstellen.
+
+1. Der private Verwaltungsendpunkt allein sichert den administrativen Zugangsweg nicht ab
+
+KUB-10 und KUB-16 verlangen einen privaten API-Endpunkt und einen festgelegten internen Verwaltungsweg. Dabei fehlt AKS Run Command.
+
+Über `az aks command invoke` beziehungsweise „Run command“ im Azure-Portal können berechtigte Personen Befehle in einem privaten Cluster ausführen, ohne eine direkte Netzwerkverbindung zur Kubernetes-API zu besitzen. Microsoft bietet dafür ausdrücklich `disableRunCommand=true` an. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/aks/access-private-cluster?utm_source=chatgpt.com)
+
+Für euren beschriebenen Sollzustand würde ich ergänzen:
+
+> AKS Run Command ist deaktiviert. Administrative Zugriffe auf die Kubernetes-API erfolgen über den freigegebenen internen Verwaltungsweg.
+
+Falls ihr Run Command bewusst als Betriebsweg benötigt, muss dieser einschließlich Berechtigung und Protokollierung ausdrücklich beschrieben sein. Andernfalls bleibt KUB-16 unvollständig.
+
+2. Die Aussagen zur zentralen Durchsetzung und zum Berechtigungsmodell widersprechen sich
+
+In der Lesehilfe steht sinngemäß: Vorgaben auf der Datenebene seien nicht zentral erhebbar und durchsetzbar. Später verlangen KUB-79 bis KUB-85 genau diese Durchsetzung.
+
+Azure Policy für Kubernetes kann Regeln im Cluster durchsetzen und Compliance-Ergebnisse zentral an Azure zurückmelden. Die Azure-Ressourcenkonfiguration allein zeigt allerdings nicht den vollständigen Kubernetes-Zustand. Diese beiden Aussagen müssen getrennt werden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-for-kubernetes?utm_source=chatgpt.com)
+
+Passende Formulierung:
+
+> Azure-Ressourceneinstellungen und Kubernetes-Objekte werden über unterschiedliche Schnittstellen verwaltet. Clusterinterne Vorgaben werden über Kubernetes-Richtlinien durchgesetzt und ihre Ergebnisse zentral ausgewertet.
+
+Auch die „Zweistufigkeit des Zugangs“ nach KUB-45 ist zu korrigieren:
+
+- Netzwerkverbindung, Authentisierung und Autorisierung sind unterschiedliche Prüfungen.
+- Eine Azure-Rollenzuweisung stellt keine Netzwerkverbindung zum privaten API-Endpunkt her.
+- Azure RBAC für Kubernetes ersetzt nicht sämtliche Kubernetes-Berechtigungen. Insbesondere Service Accounts benötigen weiterhin passende Kubernetes-Rollen und Bindungen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/architecture/aws-professional/eks-to-aks/workload-identity?utm_source=chatgpt.com)
+
+Damit ist die Aussage, KUB-35 verhindere zwei getrennte Berechtigungsbestände, zu weitgehend. Der Steckbrief sollte ausdrücklich zwischen menschlichen Entra-Identitäten, Kubernetes Service Accounts und Workload Identity für Azure-Zugriffe unterscheiden.
+
+3. Netzwerk- und Pod-Sicherheit müssen konkreter definiert werden
+
+KUB-25 und KUB-27 setzen eine sinnvolle Richtung. „Jeder Namespace besitzt eine NetworkPolicy“ ist aber noch kein Nachweis wirksamer Segmentierung.
+
+NetworkPolicies gelten für ausgewählte Pods und getrennt für eingehenden und ausgehenden Verkehr. Außerdem wirken Freigaben additiv: Eine zusätzliche weit gefasste Regel kann Verbindungen erlauben, die eine andere Regel nicht erlaubt. [Kubernetes](https://kubernetes.io/docs/concepts/services-networking/network-policies/?utm_source=chatgpt.com)
+
+Deshalb sollte hier stehen:
+
+- Welche Pods von der zentralen Grundregel erfasst werden.
+- Ob eingehender und ausgehender Verkehr standardmäßig eingeschränkt werden.
+- Welche Systemverbindungen freigegeben sind.
+- Wie verhindert wird, dass Workload-Regeln die beabsichtigte zentrale Segmentierung durch zusätzliche Freigaben unterlaufen.
+
+Bei KUB-75 und KUB-76 fehlen einige eindeutige Einstellungen. Als überprüfbaren Mindestumfang würde ich nennen:
+
+| Schutzziel | Konkrete Einstellung |
+| --- | --- |
+| Kein Root-Betrieb | `runAsNonRoot=true` |
+| Keine Rechteausweitung | `allowPrivilegeEscalation=false` |
+| Begrenzte Linux-Berechtigungen | `capabilities.drop: ["ALL"]`, begründete Ausnahmen |
+| Beschränkte Systemaufrufe | Festgelegtes Seccomp-Profil, beispielsweise `RuntimeDefault` |
+| Schreibgeschütztes Container-Dateisystem | `readOnlyRootFilesystem=true`, benötigte Schreibpfade separat |
+
+Diese Einstellungen entsprechen den einschlägigen Kubernetes-Sicherheitsempfehlungen. [Kubernetes](https://kubernetes.io/docs/concepts/security/application-security-checklist/?utm_source=chatgpt.com)
+
+In der Alarmtabelle darf „läuft als Root“ außerdem nicht mit „privilegierter Container mit Hostzugriff“ gleichgesetzt werden. Beides kann unzulässig sein, hat aber unterschiedliche technische Wirkung.
+
+4. Beim Datenträger-Lebenszyklus stehen potenziell gefährliche Vereinfachungen
+
+In §1.1 steht, ein dauerhafter Datenträger werde mit dem Namespace nicht gelöscht. In §1.10 wird dagegen zutreffend eine Entscheidung über Löschen oder Erhalten verlangt.
+
+Entscheidend sind PersistentVolumeClaim, PersistentVolume und deren `reclaimPolicy`. Bei `Delete` kann die Löschung des Claims auch den zugrunde liegenden Speicher löschen. Dynamisch bereitgestellte Volumes übernehmen die Reclaim Policy ihrer StorageClass, deren Standard `Delete` ist. [Kubernetes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/?utm_source=chatgpt.com)
+
+Für KUB-86 bis KUB-94 fehlen deshalb die tatsächlich angebotenen StorageClasses einschließlich:
+
+- Azure Disk oder Azure Files und verwendeter CSI-Treiber.
+- Redundanz und Zugriffsmodus.
+- Löschverhalten durch `reclaimPolicy`.
+- Zugeordnetes Sicherungsverfahren.
+
+Besonders kritisch ist KUB-94: Ein Volume ohne aktuell zugreifenden Pod ist nicht automatisch verwaist. Es kann beispielsweise zu einer vorübergehend gestoppten Anwendung gehören. Eine Löschfrist darf erst nach Prüfung der Zuordnung, des Aufbewahrungsbedarfs und der Wiederherstellbarkeit greifen.
+
+Die Begründung, solche Datenträger seien zwangsläufig namenlos, unzugeordnet und ungesichert, würde ich streichen. Das ist kein unvermeidbares Kubernetes-Verhalten.
+
+Auch die Aussage, personenbezogene Daten lägen nicht im Cluster selbst, ist falsch. Sie können zusätzlich im Arbeitsspeicher, in temporären Dateien und in Kubernetes-Objekten verarbeitet oder gespeichert werden.
+
+5. Die Sicherung ist innerhalb der Steckbriefsammlung nicht schlüssig beschrieben
+
+Hier besteht ein konkreter Widerspruch zwischen den Dokumenten:
+
+| Kubernetes-Steckbrief | Backup-Steckbrief |
+| --- | --- |
+| KUB-96 verlangt die Sicherung des produktiven Clusterzustands. | Der Kopf von Familie 14 bezeichnet die Sicherung des Kubernetes-Clusterzustands ausdrücklich als nicht freigegeben. |
+| §4.1 nennt Azure Backup für Clusterzustand und dauerhafte Datenträger. | Familie 14 verweist den Clusterzustand zurück an Kubernetes. |
+
+Die allgemeinen Anforderungen an Tresore können aus Familie 14 übernommen werden. Der Kubernetes-Steckbrief muss aber selbst ein unterstütztes Sicherungsprofil definieren. Ein gegenseitiger Verweis schafft noch kein nutzbares Angebot.
+
+Bei Azure Backup für AKS sind außerdem wichtige Unterschiede zu berücksichtigen:
+
+| Gegenstand | Relevante Grenze |
+| --- | --- |
+| Azure-Disk-Volumes | Operational Tier und Vault Tier werden unterstützt. |
+| Azure-Files-Volumes | Im AKS-Backup werden unterstützte SMB-Volumes derzeit nur im Operational Tier gesichert. Daraus entsteht keine unabhängige Tresorkopie der Dateidaten. |
+| Anwendungskonsistenz | Volume-Snapshots sind grundsätzlich crash-konsistent. Eine konsistente Sicherung über mehrere Volumes ist damit nicht automatisch gegeben. |
+| System-Namespaces | Unter anderem `kube-system` und `gatekeeper-system` sind vom Backup ausgeschlossen. |
+
+Diese Grenzen müssen bei Sicherungsumfang und Wiederherstellung berücksichtigt werden. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix?utm_source=chatgpt.com)
+
+§2.2 enthält zudem die Aussage, ohne vollständige Reproduzierbarkeit und Clusterzustandssicherung sei der Verlust endgültig. Das ist zu absolut. Eine zustandslose Anwendung kann aus vollständigen, versionierten Manifesten und verfügbaren Images neu bereitgestellt werden. Zu unterscheiden sind:
+
+> Reproduzierbare Konfiguration wird aus dem Bereitstellungsweg wiederhergestellt. Nicht reproduzierbarer Zustand und dauerhafte Anwendungsdaten benötigen eine geeignete Sicherung.
+
+6. Aktualisierung, Wartung und Verfügbarkeit sind teilweise falsch erklärt
+
+| Stelle | Befund | Änderung |
+| --- | --- | --- |
+| KUB-59 und anschließende Begründung | Höchstens zwei Minor-Versionen Rückstand erlaubt weiterhin N−2, also die älteste regulär unterstützte Version. Das schafft nicht den behaupteten Vorlauf. | Eine messbare Upgrade-Frist vor Supportende oder einen strengeren Versionsabstand definieren. |
+| KUB-61, KUB-63 und §2.1 | Cluster-Autoupgrade wird wie ein reines Control-Plane-Update beschrieben. | Kubernetes-Versionsupdates betreffen Control Plane und Node Pools. Davon die Node-OS-/Image-Updates unterscheiden. |
+| §2.1: Vierstündiges Wartungsfenster | Das Fenster wirkt wie eine feste Begrenzung aller Wartungsauswirkungen. | Wartungsfenster als geplanten Zeitraum beschreiben. Microsoft behandelt ihre Einhaltung als Best Effort. |
+| KUB-58 | Eine über LTS unterstützte Version wird als „nicht unterstützt“ bezeichnet. | „Im Standardprofil nicht freigegeben“ verwenden, wenn das eure Vorgabe ist. |
+
+Microsoft dokumentiert sowohl das N−2-Supportmodell als auch die gemeinsame Aktualisierung von Control Plane und Node Pools sowie die Grenzen der Wartungsfenster. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions?utm_source=chatgpt.com)
+
+Ein PodDisruptionBudget garantiert außerdem keine durchgehende Verfügbarkeit. Es begrenzt bestimmte freiwillige Unterbrechungen. Unfreiwillige Ausfälle und beispielsweise direkte Pod-Löschungen werden dadurch nicht verhindert. [Kubernetes](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/?utm_source=chatgpt.com)
+
+Die Forderung nach mehreren Replikaten würde ich auf dauerhaft laufende, entsprechend skalierbare Anwendungen beziehen. Für Jobs und Anwendungen mit fachlich notwendigem Einzelbetrieb braucht es eine passende Regelung.
+
+7. Protokollierung und Zulassungskontrolle lassen sich präziser und schlanker formulieren
+
+KUB-106 verlangt sowohl vollständige Audit-Logs als auch die administrative Teilmenge. `kube-audit-admin` enthält jedoch eine eingeschränkte Auswahl ohne `get`- und `list`-Ereignisse. Werden beide Kategorien ohne unterschiedlichen Zweck gesammelt, entstehen Überschneidungen. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/aks/monitor-aks?utm_source=chatgpt.com)
+
+Für euer Ziel, auch lesende Zugriffe auf Secrets nachvollziehen zu können, ist die vollständige Auditierung relevant. Eine zusätzliche Sammlung der administrativen Teilmenge sollte einen benannten Zweck haben, beispielsweise ein anderes Auswertungs- oder Aufbewahrungsmodell.
+
+Weitere Präzisierungen:
+
+- KUB-108: Einen privilegierten API-Aufruf und die zugehörige PIM-Aktivierung über Identität und Zeitpunkt korrelieren. Das Kubernetes-Audit allein ersetzt keinen Aktivierungsnachweis.
+- Die Aussage „einzige Quelle für jede Handlung im Cluster“ auf Kubernetes-API-Aktionen begrenzen. Laufzeitaktivitäten benötigen zusätzlich Container-, Sicherheits- oder Anwendungsdaten.
+- Die Vorgabe für Defender for Containers einschließlich aktivem Sensor direkt in den Sollkatalog übernehmen. Die Nennung in §4 und der Verweis auf Security reichen für einen eigenständig lesbaren Sollkatalog nicht aus.
+
+KUB-73 benötigt außerdem ein konkret benanntes Admission-Verfahren. Ein Registry-Scan allein blockiert kein Deployment. Microsoft bietet dafür inzwischen Gated Deployment mit Audit- und Deny-Regeln an. Dabei muss ausdrücklich entschieden werden, was bei fehlenden Scan-Ergebnissen passiert. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/defender-for-cloud/enablement-guide-runtime-gated?utm_source=chatgpt.com)
+
+8. Bei den Workload-Anforderungen fehlen wenige, aber wichtige Festlegungen
+
+§3.3 ist bereits eine gute Grundlage. Ergänzen beziehungsweise konkretisieren würde ich:
+
+| Thema | Benötigte Anforderung |
+| --- | --- |
+| Gesundheitsprüfungen | Readiness-, Liveness- und bei Bedarf Startup-Probes passend zur Anwendung festlegen. „Bereitschaftsprüfung“ wird erwähnt, aber nicht konkret eingefordert. |
+| Geordnetes Beenden | Verhalten bei Terminierung und eine angemessene Beendigungsfrist festlegen. |
+| Ressourcen je Namespace | Zusätzlich zu Requests und Limits einzelner Pods eine Gesamtbegrenzung über ResourceQuota vorsehen. |
+| Wiederherstellung | Benötigte Abhängigkeiten und Reihenfolge nennen, beispielsweise Secrets, externe Datenbanken und clusterweite Erweiterungen. |
+| Versionswechsel | Verträglichkeit der Manifeste und verwendeten Kubernetes-APIs vor dem Upgrade prüfen. |
+
+ResourceQuota begrenzt den Gesamtverbrauch eines Namespace. Einzelne Pod-Limits erfüllen diesen Zweck nicht. [Kubernetes](https://kubernetes.io/docs/concepts/policy/resource-quotas/?utm_source=chatgpt.com)
+
+Bei P2 sollte außerdem erkennbar werden, welche zustandsbehafteten Anwendungen tatsächlich angeboten werden. KUB-95 schließt Datenbanken und Nachrichtenablagen im Cluster grundsätzlich aus. Das kann eine sinnvolle Plattformvorgabe sein, lässt den verbleibenden Umfang von P2 aber noch offen.
+
+9. Die Sprache verschleiert zu viele etablierte Begriffe
+
+Hier würde ich deutlich vereinfachen:
+
+| Bisher | Etablierter Begriff |
+| --- | --- |
+| Last | Workload oder, wenn konkret gemeint, Pod |
+| Abbild | Container-Image beziehungsweise Node Image |
+| Nebenfassung | Minor-Version |
+| Verdrängungsbudget | PodDisruptionBudget |
+| Bereitschaftsprüfung | Readiness-Probe |
+| Abweisungsregeln | Taints, ergänzt um Tolerations |
+| Dauerhafte Datenträgeranforderung | PersistentVolumeClaim |
+| Datenträgertreiber | CSI-Treiber |
+| Zulassungskontrolle | Admission Control |
+| Föderierter Herausgeber | OIDC-Issuer |
+| Durchsetzungsbestandteil | Azure Policy Add-on beziehungsweise konkret verwendeter Controller |
+
+Die Begriffe beim ersten Auftreten kurz erklären und anschließend konsistent verwenden. Insbesondere „Last“ bezeichnet derzeit teilweise Anwendung, Pod und Container zugleich.
+
+Der Satz, Querschnittsvorgaben grundsätzlich nicht zu wiederholen, sollte wie beim Storage-Steckbrief ersetzt werden. Die hier benötigten Anforderungen an Identitäten, Defender, Protokollaufbewahrung und Sicherung gehören direkt hinein. Weiterführende Verfahren können referenziert bleiben.
+
+Kürzen würde ich vor allem die wiederholten Begründungsabsätze. Aussagen wie „Ein laufender Cluster ist keine laufende Anwendung“ oder „Ein Namespace ist keine harte Mandantengrenze“ müssen jeweils einmal sauber erklärt werden.
+
+10. Kleinere sachliche Korrekturen
+
+- Namespaces sind keine vollständige Sicherheitsgrenze für nicht vertrauenswürdige Mandanten. Die Aussage, es gebe innerhalb eines Clusters überhaupt keine erzwungene Trennung, ist trotzdem zu pauschal. RBAC, NetworkPolicies und Pod-Sicherheitsregeln erzwingen konkrete Grenzen.
+- Ein fehlgeschlagener Backup-Lauf beseitigt nicht automatisch alle bisherigen Wiederherstellungspunkte. Er kann deren Aktualität und damit die RPO-Erfüllung beeinträchtigen.
+- Ein Node Pool an seiner Obergrenze bedeutet nicht automatisch, dass keine weiteren Pods eingeplant werden können. Entscheidend ist die verbleibende nutzbare Kapazität.
+- Die Kosten werden durch die tatsächlich betriebenen Knoten bestimmt. Die Autoscaling-Untergrenze bestimmt die Mindestkosten, nicht sämtliche Kosten unabhängig von der Last.
+- Defender for Containers wird auf Basis der vCores der geschützten Worker Nodes abgerechnet. „Je Knoten und Monat“ ist daher als Berechnungsgrundlage falsch. [Microsoft Azure](https://azure.microsoft.com/en-us/pricing/details/defender-for-cloud/?utm_source=chatgpt.com)
+
+Die Gliederung würde ich beibehalten. Vorrang haben der zusätzliche administrative Zugangsweg, die tatsächliche Durchsetzung der Sicherheitsregeln sowie ein widerspruchsfreies Speicher- und Sicherungsprofil. Danach lässt sich der Text durch konkrete Produktbegriffe und kürzere Begründungen deutlich straffen.
