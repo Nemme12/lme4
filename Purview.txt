@@ -1,0 +1,43 @@
+Was das Konzept zur Frage schon hergibt
+Der wichtigste Befund zuerst: die Anfrage ist im Konzept bereits beantwortet, und zwar in deinem Sinne. Kapitel 3.3 sagt, dass Labeling die erste Funktion ist und Verschlüsselungsschutz zu einem späteren Zeitpunkt und nur für Dokumente mit höherer Sensitivität folgt. Kapitel 6.2 führt den Azure Rights Management Service als Bestandteil von Phase 2. Kapitel 2.4 legt die Reihenfolge manuell, ablageortbasiert, automatisiert fest und hält ausdrücklich fest, dass Labels zunächst ohne harte Konsequenzen gesetzt werden. Du brauchst also keine neue Argumentation, sondern einen Verweis. Die Antwort lautet: vorgesehen, Phase 2, begrenzt auf die höheren Klassen, abhängig von Phase 0 und 1.
+
+Der zweite Befund ist der, den ich an die Spitze der Contra-Seite stellen würde, weil er kein Vermutungsrisiko ist. Laut Kapitel 8.2 pausiert euer Launch-Datum an der Print-to-PDF-Problematik mit DOXIS, und das beim reinen Labeling, ohne jede Verschlüsselung. Print to PDF entfernt Label und Verschlüsselung, löst die Begründungsabfrage aus und steht bei Pflichtlabeling überhaupt nicht zur Verfügung. Mit Verschlüsselung kommt hinzu, dass PDF/A nicht mehr erzeugt werden kann, also genau das Format für revisionssichere Langzeitablage. Wenn der Weg ins DMS über Print to PDF führt, ist das ein belegter Blocker und kein theoretischer Einwand.
+
+Beim Mailkanal muss ich meine eigene Empfehlung zurücknehmen. Kapitel 1.4 schließt Infrastrukturanpassungen wie den Exchange MailFlow aus dem Scope aus, und Kapitel 2.3 hält fest, dass der Mail-Flow on-premises läuft und Exchange-DLP dadurch eingeschränkt ist. Mein Vorschlag, den Mailkanal gezielt abzusichern und davon den Rest zu trennen, kollidiert mit eurem Scope. Clientseitige Labelverschlüsselung in Outlook funktioniert zwar unabhängig vom Mailflow, dienstseitiges Auto-Labeling und Exchange-DLP nicht. Damit ist ausgerechnet der stärkste Nutzenfall nur halb erreichbar, und das schwächt die Pro-Seite erheblich.
+
+Organisatorisch liefert das Konzept dein stärkstes Argument selbst. Kapitel 2.2 nennt einen einzigen erfahrenen Mitarbeiter im IT-Betrieb, keine bestehenden Supportstrukturen für fachliche Fragen und eine Absage von SoSec für diese Aufgabe, Kapitel 4.4 hält fest, dass die fachliche Verantwortlichkeit nicht klar definierbar ist. Verschlüsselung erzeugt genau die Störungsfälle, die eine fachliche Anlaufstelle brauchen, nämlich nicht lesbare Dateien, gescheiterte externe Zugriffe und notwendige Entsperrungen. Eine Maßnahme einzuführen, deren Störungsfälle niemand annimmt, ist ein Betriebsrisiko und keine Geschmacksfrage.
+
+Dazu eine Abhängigkeit, die oft übersehen wird. Kapitel 2.1 nennt vier vom Konzern vorgegebene Labels, und in eurem Labelkonzept trägt keines davon eine Verschlüsselungseinstellung. Verschlüsselung verlangt also entweder eine Änderung an Streng Vertraulich oder Unterlabels, und beides ist mit dem Konzern abzustimmen. Das gehört als offene Entscheidung in Kapitel 9.1 und ist ein Argument, gegen das technisch niemand anargumentieren kann.
+
+Positiv anzumerken: dass Intern als Standardwert keine Verschlüsselung trägt, ist genau richtig, denn ein verschlüsselndes Default-Label ist der klassische Fehler in solchen Einführungen. Das würde ich als bewusste Entscheidung ausweisen statt es unkommentiert zu lassen.
+
+Und noch ein nutzbarer Punkt: eure Adoption-Kaskade nennt in Stufe 0 bereits die Konformität mit Dokumentenmanagement und Mail-Archivierung als Mindestziel. Du kannst also sagen, dass die Prüfung vorgesehen ist, ihr Ergebnis aussteht und vor diesem Ergebnis über Verschlüsselung nicht entschieden wird. Das ist eine Reihenfolgenbegründung aus dem eigenen Plan.
+
+Zuletzt die Lücken. Kapitel 6.4 Risiken, 7.1 regulatorische Anforderungen, 9.1 offene Entscheidungen und 9.2 offene Fragen sind leer. Das DORA-Argument der zweiten Line landet genau in 7.1, die folgende Abwägung gehört in 6.4 und die Entscheidung in 9.1. Solange diese Abschnitte leer sind, wirkt die Anfrage wie eine Lücke im Konzept, und vermutlich kommt sie genau deshalb.
+
+Szenarien, die für Verschlüsselung sprechen
+Szenario	Was passiert	Gewicht
+Mail geht an den falschen Empfänger	Der Empfänger erhält die Nachricht, kann Text und Anhang aber nicht öffnen, weil er nicht berechtigt ist	hoch
+Nachweis in einer Prüfung	Für Streng Vertraulich lässt sich eine technische Durchsetzung belegen statt einer organisatorischen Leitplanke	hoch
+Datei verlässt das Haus über Endgerät oder Wechselmedium	Die Kopie bleibt unlesbar, auch wenn sie den kontrollierten Bereich längst verlassen hat	hoch
+Freigabelink in SharePoint ist zu weit gesetzt	Die Verschlüsselung hält, auch wenn die Berechtigung falsch vergeben wurde	mittel
+Externer Gutachter soll lesen, aber nicht weiterleiten	Lesen erlauben und Weiterleiten, Drucken, Kopieren unterbinden ist nur mit Verschlüsselung durchsetzbar	mittel
+Projektende oder Austritt eines Partners	Der Zugriff auf bereits versandte Dokumente lässt sich nachträglich entziehen	mittel
+Nutzer stuft Streng Vertraulich auf Intern herab	Ohne Verschlüsselung genügt eine Begründung, mit Verschlüsselung fehlt dem Nutzer das erforderliche Recht	mittel
+Entscheidend sind die ersten drei Zeilen. Alles darunter ist Zusatznutzen, der die Einführung allein nicht trägt.
+
+Szenarien, die gegen Verschlüsselung sprechen
+Szenario	Was passiert	Gewicht
+Ablage ins DMS über Print to PDF	Die Umwandlung entfernt Label und Verschlüsselung, PDF/A lässt sich mit Verschlüsselung nicht mehr erzeugen, der Launch hängt daran bereits heute	hoch
+Mail mit Anhang geht ins On-Premises-Archiv	Verschlüsselte Nachrichten sind für Archive ohne RMS-Unterstützung nicht durchsuchbar, die Journal-Entschlüsselung legt dafür eine Klartextkopie ins Archiv	hoch
+Konto eines Mitarbeiters wird übernommen	Der Angreifer erhält dieselbe Use License wie der Berechtigte, die Verschlüsselung wirkt in diesem Fall nicht	hoch
+Massenexport aus einer Fachanwendung	Der Pfad liegt außerhalb des in Kapitel 5 definierten Scope und wird von der Maßnahme nicht erreicht	hoch
+Anhang an einer verschlüsselten Mail	Die Datei wird mitverschlüsselt, ohne je klassifiziert worden zu sein, und scheitert später in einem Fachverfahren	hoch
+Mitarbeiter verlässt das Haus, Datei wird gebraucht	Die Entsperrung verlangt eine fachliche Anlaufstelle, die laut Kapitel 2.2 nicht besteht und von SoSec abgelehnt wurde	hoch
+Hybrid-Exchange mit On-Premises-Mailflow	Dienstseitiges Auto-Labeling und Exchange-DLP greifen eingeschränkt, womit der stärkste Nutzenfall nur teilweise erreichbar ist	mittel
+Konzernvorgabe mit vier Labels	Verschlüsselung verlangt eine Änderung an Streng Vertraulich oder Unterlabels und damit eine Abstimmung mit dem Konzern	mittel
+Externer Partner ohne passenden Client	Das Dokument lässt sich nicht öffnen oder nicht bearbeiten, je nach Anmeldeweg und Office-Version	mittel
+Altformate und Konverter	Beim Speichern in Office-Altformaten geht das Label verloren, Konverter und Skripte lesen verschlüsselte Inhalte nicht	mittel
+Die ersten beiden Zeilen sind die stärksten, weil sie bei euch belegbar sind und nicht argumentiert werden müssen. Die dritte und vierte zusammen beantworten die Nutzenfrage, nämlich dass die Maßnahme die dominierenden Wege nicht erreicht.
+
+Wenn du möchtest, schreibe ich daraus die fehlenden Abschnitte 6.4, 7.1 und 9.1 direkt ins Grobkonzept.
